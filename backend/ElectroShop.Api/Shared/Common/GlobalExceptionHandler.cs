@@ -12,14 +12,16 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        logger.LogError(exception, "Unhandled exception processing {Method} {Path}",
-            httpContext.Request.Method, httpContext.Request.Path);
+        if (exception is not ApiException)
+            logger.LogError(exception, "Unhandled exception processing {Method} {Path}",
+                httpContext.Request.Method, httpContext.Request.Path);
 
-        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        httpContext.Response.StatusCode = exception is ApiException apiError
+            ? apiError.StatusCode : StatusCodes.Status500InternalServerError;
         var problemDetails = new ProblemDetails
         {
-            Status = StatusCodes.Status500InternalServerError,
-            Title = "Đã xảy ra lỗi máy chủ.",
+            Status = httpContext.Response.StatusCode,
+            Title = exception is ApiException ? exception.Message : "Đã xảy ra lỗi máy chủ.",
             Instance = httpContext.Request.Path
         };
         problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;

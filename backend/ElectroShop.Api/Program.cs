@@ -1,5 +1,7 @@
 using System.Text;
+using System.Security.Claims;
 using ElectroShop.Api.Modules.Catalog;
+using ElectroShop.Api.Modules.Admin;
 using ElectroShop.Api.Shared.Common;
 using ElectroShop.Api.Shared.Contracts;
 using ElectroShop.Api.Shared.Contracts.Fakes;
@@ -10,8 +12,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
+EnvironmentFile.Load(Path.Combine(builder.Environment.ContentRootPath, ".env"));
+builder.Configuration.AddEnvironmentVariables();
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Configure Jwt:Key before starting the API.");
@@ -23,7 +28,10 @@ if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
 var databasePath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "electroshop.db");
 Directory.CreateDirectory(Path.GetDirectoryName(databasePath)!);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+    options.InvalidModelStateResponseFactory = context => new BadRequestObjectResult(
+        new ValidationProblemDetails(context.ModelState) {
+            Status = 400, Title = "Dữ liệu không hợp lệ. Vui lòng kiểm tra các trường thông tin." }));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -46,7 +54,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddMemoryCache();
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite($"Data Source={databasePath}"));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? $"Data Source={databasePath}"));
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -63,15 +71,27 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromSeconds(30)
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                if (!int.TryParse(id, out var userId)) { context.Fail("Invalid user."); return; }
+                var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId);
+                if (user is null || !user.IsActive || user.Role != context.Principal?.FindFirstValue(ClaimTypes.Role))
+                    context.Fail("Account disabled or permissions changed. Please sign in again.");
+            }
+        };
     });
 builder.Services.AddAuthorization();
 builder.Services.AddCors(options => options.AddPolicy("FrontendPolicy", policy =>
-    policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+    policy.WithOrigins(builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000",
+        "http://127.0.0.1:3000").AllowAnyHeader().AllowAnyMethod()
+        .WithExposedHeaders("Content-Disposition")));
 
 builder.Services.AddCatalogModule();
-builder.Services.AddScoped<IProductCommandService, FakeProductCommandService>();
-builder.Services.AddScoped<IOrderValidationPipeline, FakeOrderValidationPipeline>();
-builder.Services.AddScoped<IOrderLifecycleService, FakeOrderLifecycleService>();
+builder.Services.AddAdminModule(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
@@ -84,6 +104,14 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseCors("FrontendPolicy");
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        context.Context.Response.Headers.CacheControl = "public,max-age=86400";
+    }
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
@@ -94,6 +122,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await dbContext.Database.MigrateAsync();
     await DatabaseSeeder.SeedAsync(dbContext);
+    await scope.ServiceProvider.SeedDevelopmentAdminAsync(builder.Configuration, builder.Environment);
 }
 
 await app.RunAsync();

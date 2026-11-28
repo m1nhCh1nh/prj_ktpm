@@ -1,4 +1,5 @@
 using ElectroShop.Api.Shared.Contracts;
+using ElectroShop.Api.Shared.Common;
 using ElectroShop.Api.Shared.Data;
 using ElectroShop.Api.Shared.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -65,13 +66,14 @@ public sealed class CategoryTreeService(AppDbContext dbContext)
 
 public sealed class CachedProductRepositoryProxy(
     AppDbContext dbContext,
-    IMemoryCache cache) : IProductQueryService
+    IMemoryCache cache,
+    ProductCacheVersion cacheVersion) : IProductQueryService
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(2);
 
     public async Task<ProductDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var key = $"catalog:product:{id}";
+        var key = $"catalog:{cacheVersion.Value}:product:{id}";
         if (cache.TryGetValue(key, out ProductDto? cached))
         {
             return cached;
@@ -80,7 +82,7 @@ public sealed class CachedProductRepositoryProxy(
         var product = await dbContext.Products.AsNoTracking()
             .Where(item => item.Id == id && item.IsActive)
             .Select(item => new ProductDto(item.Id, item.Name, item.ProductType,
-                item.BasePrice, item.StockQuantity, item.ImageUrl))
+                item.BasePrice, item.StockQuantity, item.ImageUrl, item.SpecsJson, item.Sku, item.CategoryId))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (product is not null)
@@ -114,7 +116,7 @@ public sealed class CachedProductRepositoryProxy(
         return await dbContext.Products.AsNoTracking()
             .Where(product => requestedIds.Contains(product.Id) && product.IsActive)
             .Select(product => new ProductDto(product.Id, product.Name, product.ProductType,
-                product.BasePrice, product.StockQuantity, product.ImageUrl))
+                product.BasePrice, product.StockQuantity, product.ImageUrl, null, product.Sku, product.CategoryId))
             .ToListAsync(cancellationToken);
     }
 
@@ -124,7 +126,7 @@ public sealed class CachedProductRepositoryProxy(
         CancellationToken cancellationToken = default)
     {
         var normalizedQuery = query?.Trim();
-        var key = $"catalog:search:{categoryId}:{normalizedQuery?.ToLowerInvariant()}";
+        var key = $"catalog:{cacheVersion.Value}:search:{categoryId}:{normalizedQuery?.ToLowerInvariant()}";
         if (cache.TryGetValue(key, out List<ProductDto>? cached))
         {
             return cached!;
@@ -133,7 +135,14 @@ public sealed class CachedProductRepositoryProxy(
         var products = dbContext.Products.AsNoTracking().Where(product => product.IsActive);
         if (categoryId is not null)
         {
-            products = products.Where(product => product.CategoryId == categoryId);
+            var categories = await dbContext.Categories.AsNoTracking()
+                .Select(category => new { category.Id, category.ParentCategoryId }).ToListAsync(cancellationToken);
+            var ids = new HashSet<int> { categoryId.Value };
+            var pending = new Queue<int>(); pending.Enqueue(categoryId.Value);
+            while (pending.TryDequeue(out var parent))
+                foreach (var child in categories.Where(c => c.ParentCategoryId == parent))
+                    if (ids.Add(child.Id)) pending.Enqueue(child.Id);
+            products = products.Where(product => ids.Contains(product.CategoryId));
         }
 
         if (!string.IsNullOrWhiteSpace(normalizedQuery))
@@ -144,7 +153,7 @@ public sealed class CachedProductRepositoryProxy(
         var results = await products
             .OrderBy(product => product.Name)
             .Select(product => new ProductDto(product.Id, product.Name, product.ProductType,
-                product.BasePrice, product.StockQuantity, product.ImageUrl))
+                product.BasePrice, product.StockQuantity, product.ImageUrl, null, product.Sku, product.CategoryId))
             .ToListAsync(cancellationToken);
         cache.Set(key, results, CacheDuration);
         return results;

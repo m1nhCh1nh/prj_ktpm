@@ -2,7 +2,7 @@
 
 ## Stack and run locations
 - Backend: ASP.NET Core Web API on .NET 10, Entity Framework Core, SQLite, JWT Bearer, Swagger.
-- Frontend: React, Vite, TypeScript, Tailwind CSS. All customer-facing copy is Vietnamese.
+- Frontend: Next.js App Router, React, TypeScript, Tailwind CSS. All customer-facing copy is Vietnamese.
 - Keep the repository as a monorepo. Run commands from `backend/` or `frontend/` as appropriate.
 
 ## Ownership and module boundaries
@@ -34,3 +34,8 @@
 - Register each module through its own `Add<Module>Module` service extension.
 - Keep changes within your assigned files, follow existing naming and formatting, and add focused tests for new behavior.
 - Before opening a PR, run `dotnet build backend/ElectroShop.sln` and `npm run build` in `frontend/`.
+
+## Authorized integration changes on feature/tv5-admin-nextjs
+- The user requested the Next.js migration and complete admin management, including categories, accounts and vouchers.
+- This includes root routing, frontend dependencies, shared auth/session/cache integration, SQLite configuration and the AdminManagement migration.
+- Keep other modules' implementation behind shared contracts. Orders remain explicitly marked development fixtures until TV4 is integrated.

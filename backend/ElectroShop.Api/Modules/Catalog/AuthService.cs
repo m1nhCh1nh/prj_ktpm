@@ -47,7 +47,7 @@ public sealed class AuthService(
         var email = request.Email.Trim().ToLowerInvariant();
         var user = await dbContext.Users.SingleOrDefaultAsync(
             item => item.Email == email, cancellationToken);
-        if (user is null ||
+        if (user is null || !user.IsActive ||
             passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) ==
             PasswordVerificationResult.Failed)
         {

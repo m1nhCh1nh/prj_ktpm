@@ -1,0 +1,56 @@
+[
+  {
+    "sourceUrl": "https://theme.hstatic.net/200000320233/1000816982/14/logo.png?v=608",
+    "localUrl": "/media/uploads/73224a5e65f3ecb03251.jpg",
+    "bytes": 15939,
+    "sha256": "8495d5cde476e78b3d4c174c7520dd4a0a78e66559cb7917dda74b16c8dfca65",
+    "width": 500,
+    "height": 147,
+    "alt": "logo Xuân Vinh Computer"
+  },
+  {
+    "sourceUrl": "https://theme.hstatic.net/200000320233/1000816982/14/slider_1.jpg?v=608",
+    "localUrl": "/media/uploads/e2fc5ff8ecdb259d860e.png",
+    "bytes": 510651,
+    "sha256": "b584d9e58bb8371a22f8826722b5594d8524b46159e21a9b4a0212ca61203819",
+    "width": 800,
+    "height": 430,
+    "alt": "Slider 1"
+  },
+  {
+    "sourceUrl": "https://theme.hstatic.net/200000320233/1000816982/14/slider_2.jpg?v=608",
+    "localUrl": "/media/uploads/254ee4fc4b653374a1b2.png",
+    "bytes": 593304,
+    "sha256": "f616918f96991c719d283c23558ce29525e022abba3a1bed9f1d0e973e6154d7",
+    "width": 800,
+    "height": 430,
+    "alt": "Slider 2"
+  },
+  {
+    "sourceUrl": "https://theme.hstatic.net/200000320233/1000816982/14/slider_3.jpg?v=608",
+    "localUrl": "/media/uploads/f3e5dfe117a58196760c.jpg",
+    "bytes": 90912,
+    "sha256": "e31766b449fd6b1a5e06aa60ce6d8f613ea11e949485e07dbb5fda895eb2bbe0",
+    "width": 800,
+    "height": 430,
+    "alt": "Slider 3"
+  },
+  {
+    "sourceUrl": "https://theme.hstatic.net/200000320233/1000816982/14/slider_4.jpg?v=608",
+    "localUrl": "/media/uploads/61d162a14803c20c1616.jpg",
+    "bytes": 44828,
+    "sha256": "5a883902fa0af3feff2a8220be968e08fadca43847080db88c77fd01c6605da8",
+    "width": 800,
+    "height": 430,
+    "alt": "Slider 4"
+  },
+  {
+    "sourceUrl": "https://theme.hstatic.net/200000320233/1000816982/14/slider_5.jpg?v=608",
+    "localUrl": "/media/uploads/c4d8f9a0ef15ccf04c82.jpg",
+    "bytes": 72361,
+    "sha256": "1c6f2b280620a40c5af1d955548d5819c28e1404367c776dac37f268e847f236",
+    "width": 800,
+    "height": 432,
+    "alt": "Slider 5"
+  }
+]

@@ -1,0 +1,260 @@
+{
+  "source": "https://xuanvinh.vn",
+  "crawledAtUtc": "2026-11-28T15:36:36.947018+00:00",
+  "productCount": 300,
+  "imageCount": 624,
+  "siteAssetCount": 6,
+  "categoryCounts": {
+    "Laptop": 25,
+    "Linh kiện PC / Bộ vi xử lý": 25,
+    "Linh kiện PC / Bo mạch chủ": 25,
+    "Linh kiện PC / Card đồ họa": 25,
+    "Linh kiện PC / Bộ nhớ RAM": 25,
+    "Linh kiện PC / Ổ cứng SSD": 25,
+    "Màn hình": 25,
+    "Linh kiện PC / Vỏ máy": 25,
+    "Linh kiện PC / Bộ nguồn": 25,
+    "Linh kiện PC / Tản nhiệt": 25,
+    "Gaming Gear / Bàn phím": 25,
+    "Gaming Gear / Chuột": 25
+  },
+  "errors": [
+    {
+      "sourceId": 1067855961,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1065086157,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1064445895,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1065082458,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1065086311,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1074887687,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1067388558,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1066637799,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1063041285,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1062855137,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1071343009,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1063041733,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1072174830,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1063041630,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1075732501,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1075732380,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1066637858,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1064462273,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1063041380,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1066924423,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1069722383,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1077070620,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1075842941,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1037809411,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1037809370,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1071112242,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1070638381,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1067985863,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1075524884,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1073366572,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1075697870,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1075524767,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1075623090,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1057690243,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1057755823,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1073473811,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1038283278,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1073755938,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1048752785,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1066974978,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1067740348,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1067979172,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1063589849,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1067964898,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1067754677,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1053203362,
+      "stage": "normalize",
+      "error": "No public positive price"
+    },
+    {
+      "sourceId": 1078275219,
+      "stage": "normalize",
+      "error": "No public positive price"
+    }
+  ],
+  "imagesPerProduct": 3,
+  "inventoryNote": "Public inventory values are retained; availability does not imply a positive quantity."
+}

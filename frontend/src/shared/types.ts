@@ -11,6 +11,9 @@ export interface Product {
   basePrice: number
   stockQuantity: number
   imageUrl: string | null
+  specsJson?: string | null
+  sku?: string | null
+  categoryId?: number | null
 }
 
 export interface Category {

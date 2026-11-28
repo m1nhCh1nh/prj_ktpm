@@ -1,12 +1,15 @@
+'use client'
+
 import { ArrowRight, BadgeCheck, Headphones, Truck } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'next/navigation'
 import { apiClient } from '@/shared/apiClient'
 import { ProductCard } from '@/shared/ProductCard'
 import type { ApiResponse, Category, Product } from '@/shared/types'
+import { ProductImage } from '@/shared/ProductImage'
 
 export function CatalogPage() {
-  const [searchParams] = useSearchParams()
+  const searchParams = useSearchParams()
   const query = searchParams.get('q')?.trim() ?? ''
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -61,7 +64,7 @@ export function CatalogPage() {
           </div>
           <div className="relative">
             <div className="absolute -inset-8 rounded-full bg-blue-600/20 blur-3xl" />
-            <img src="https://placehold.co/900x620/172554/ffffff?text=ElectroShop+Technology" alt="Thiết bị công nghệ tại ElectroShop" className="relative aspect-[4/3] w-full rounded-3xl border border-white/10 object-cover shadow-2xl" />
+            <ProductImage src={products[0]?.imageUrl} alt={products[0]?.name ?? 'Thiết bị công nghệ tại ElectroShop'} className="relative aspect-[4/3] w-full rounded-3xl border border-white/10 bg-white object-contain p-8 shadow-2xl" loading="eager" />
             <div className="absolute -bottom-4 left-4 rounded-2xl bg-white p-4 shadow-xl sm:left-8">
               <p className="text-xs font-semibold text-slate-500">Tư vấn tận tâm</p>
               <p className="mt-1 text-lg font-black text-slate-900">Chọn đúng, dùng bền</p>

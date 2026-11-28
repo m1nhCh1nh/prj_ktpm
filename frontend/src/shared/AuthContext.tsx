@@ -1,23 +1,32 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+'use client'
+
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { apiClient } from './apiClient'
 import { AuthContext } from './auth-context'
 import type { ApiResponse, AuthResponse, User } from './types'
 
-function readStoredUser(): User | null {
-  const savedUser = localStorage.getItem('user')
-  if (!savedUser) return null
-
-  try {
-    return JSON.parse(savedUser) as User
-  } catch {
-    localStorage.removeItem('user')
-    localStorage.removeItem('accessToken')
-    return null
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(readStoredUser)
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    async function restore() {
+      if (!localStorage.getItem('accessToken')) { setLoading(false); return }
+      try {
+        const response = await apiClient.get<ApiResponse<User>>('/auth/me')
+        if (active) setUser(response.data.data)
+      } catch {
+        if (active) localStorage.removeItem('accessToken')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void restore()
+    const expired = () => { localStorage.removeItem('accessToken'); setUser(null) }
+    window.addEventListener('auth:expired', expired)
+    return () => { active = false; window.removeEventListener('auth:expired', expired) }
+  }, [])
 
   const storeSession = useCallback((session: AuthResponse) => {
     localStorage.setItem('accessToken', session.accessToken)
@@ -48,8 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, isAuthenticated: user !== null, login, register, logout }),
-    [user, login, register, logout],
+    () => ({ user, loading, isAuthenticated: user !== null, login, register, logout }),
+    [user, loading, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
