@@ -4,3 +4,32 @@ GET {{ElectroShop.Api_HostAddress}}/health
 Accept: application/json
 
 ###
+
+GET {{ElectroShop.Api_HostAddress}}/api/products
+Accept: application/json
+
+###
+
+GET {{ElectroShop.Api_HostAddress}}/api/categories/tree
+Accept: application/json
+
+###
+
+POST {{ElectroShop.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Nguyen Van A",
+  "email": "customer@example.test",
+  "password": "ChangeThisPassword123"
+}
+
+###
+
+POST {{ElectroShop.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@example.test",
+  "password": "ChangeThisPassword123"
+}
