@@ -1,0 +1,25 @@
+# .NET
+**/bin/
+**/obj/
+**/App_Data/
+*.user
+*.suo
+
+# Node
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+
+# IDE / OS
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
