@@ -9,6 +9,13 @@
 **/node_modules/
 **/dist/
 **/.vite/
+**/.next/
+**/*.tsbuildinfo
+**/TestResults/
+# User uploads use generated 32-character GUID names; crawled assets use 20-character hashes.
+**/wwwroot/media/uploads/????????????????????????????????.webp
+data/xuanvinh/
+**/__pycache__/
 
 # Local settings and secrets
 .env

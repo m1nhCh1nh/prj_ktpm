@@ -6,7 +6,10 @@ public sealed record ProductDto(
     string ProductType,
     decimal BasePrice,
     int StockQuantity,
-    string? ImageUrl);
+    string? ImageUrl,
+    string? SpecsJson = null,
+    string? Sku = null,
+    int? CategoryId = null);
 
 public sealed record CategoryTreeDto(
     int Id,
