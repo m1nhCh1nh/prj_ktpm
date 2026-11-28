@@ -6,7 +6,7 @@ Giao diện admin tham khảo phong cách [Zenith Dashboard](https://zenith-shad
 
 Theo ảnh mẫu mới: giữ sidebar đen, dùng cam, xanh ngọc, xanh đậm và vàng cho thẻ thống kê/sparkline và biểu đồ. Form có validation từng trường và upload ảnh từ máy (JPG/PNG/WebP, tối đa 6 MB), xem trước, thay/bỏ ảnh. Backend giải mã ảnh, kiểm tra kích thước, xoay theo metadata, tối ưu tối đa 1600px và lưu WebP với tên mới. Không cần dán URL.
 
-Đã crawl và nhập 300 sản phẩm/12 danh mục từ Xuân Vinh vào SQLite, tải local 624 ảnh sản phẩm và 6 assets. Xem [dữ liệu và hướng dẫn nhập lại](data/xuanvinh/README.md). 3 sản phẩm demo scaffold đã được ngừng bán. Tồn kho không được tự tạo; dữ liệu nguồn bằng 0 cần được admin kiểm tra/cập nhật.
+Đã crawl và nhập 300 sản phẩm/12 danh mục từ Xuân Vinh vào SQLite, tải local 624 ảnh sản phẩm và 6 assets. Dữ liệu JSON và báo cáo crawl trong `data/xuanvinh/` chỉ lưu local, được Git bỏ qua. Có thể tạo lại bằng `python scripts/crawl-xuanvinh.py --limit 300`, sau đó nhập bằng `python scripts/crawl-xuanvinh.py --import-only`. 3 sản phẩm demo scaffold đã được ngừng bán. Tồn kho không được tự tạo; dữ liệu nguồn bằng 0 cần được admin kiểm tra/cập nhật.
 
 Tất cả ảnh crawl và ảnh upload thủ công đều lưu trực tiếp tại `backend/ElectroShop.Api/wwwroot/media/uploads/`, được truy cập bằng `/media/uploads/<ten-file>`. Đường dẫn trong SQLite và JSON đã được cập nhật theo cấu trúc này.
 
