@@ -1,0 +1,119 @@
+using System.Security.Claims;
+using ElectroShop.Api.Modules.OrderTracking;
+using ElectroShop.Api.Shared.Contracts;
+using ElectroShop.Api.Shared.Contracts.Fakes;
+using ElectroShop.Api.Shared.Data;
+using ElectroShop.Api.Shared.Domain;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+static void Check(bool condition, string description)
+{
+    if (!condition) throw new Exception("FAIL: " + description);
+    Console.WriteLine("PASS: " + description);
+}
+
+await using var connection = new SqliteConnection("Data Source=:memory:");
+await connection.OpenAsync();
+var services = new ServiceCollection();
+services.AddLogging();
+services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+services.AddDbContext<AppDbContext>(options => options.UseSqlite(connection));
+services.AddScoped<IProductQueryService, FakeProductQueryService>();
+services.AddScoped<IProductCommandService, TestProductCommand>();
+services.AddScoped<IOrderLifecycleService, FakeOrderLifecycleService>();
+services.AddOrderTrackingModule();
+await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+await using var scope = provider.CreateAsyncScope();
+var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+await db.Database.EnsureCreatedAsync();
+db.Users.AddRange(new User { Id = 1, FullName = "Demo A", Email = "a@example.test", PasswordHash = "test" },
+    new User { Id = 2, FullName = "Demo B", Email = "b@example.test", PasswordHash = "test" });
+db.Categories.Add(new Category { Id = 1, Name = "Demo" });
+db.Products.AddRange(new Product { Id = 1, CategoryId = 1, Name = "A", Sku = "A", ProductType = "Laptop", BasePrice = 100, StockQuantity = 10 },
+    new Product { Id = 2, CategoryId = 1, Name = "B", Sku = "B", ProductType = "Phone", BasePrice = 100, StockQuantity = 1 });
+await db.SaveChangesAsync();
+var lifecycle = scope.ServiceProvider.GetRequiredService<IOrderLifecycleService>();
+var real = scope.ServiceProvider.GetRequiredService<OrderLifecycleService>();
+var queries = scope.ServiceProvider.GetRequiredService<OrderQueries>();
+Check(ReferenceEquals(lifecycle, real), "real DI replaces fake");
+async Task<int> Create(params CartItemDto[] items) => await lifecycle.CreatePendingOrderAsync(
+    new CheckoutRequest(1, items.ToList(), null, "Standard", "VietQr"), items.Sum(i => i.Quantity * i.UnitPriceAfterDecorator), 0, 0, 0);
+async Task<int> Stock(int id = 1) => await db.Products.AsNoTracking().Where(x => x.Id == id).Select(x => x.StockQuantity).SingleAsync();
+async Task<OrderDetailDto> Detail(int id) => (await queries.GetDetailAsync(id, 1, default))!;
+var accessor = scope.ServiceProvider.GetRequiredService<IHttpContextAccessor>();
+accessor.HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(
+    new[] { new Claim(ClaimTypes.NameIdentifier, "2"), new Claim(ClaimTypes.Role, "Customer") }, "test")) };
+var mismatchRejected = false;
+try { await Create(new CartItemDto(1, 2, 100, null)); }
+catch (OrderRuleException) { mismatchRejected = true; }
+Check(mismatchRejected, "checkout user id must match authenticated claims");
+accessor.HttpContext = null;
+var pending = await Create(new CartItemDto(1, 2, 100, "Bao hanh"));
+accessor.HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(
+    new[] { new Claim(ClaimTypes.NameIdentifier, "1"), new Claim(ClaimTypes.Role, "Customer") }, "test")) };
+Check(!await lifecycle.TransitionStateAsync(pending, "Confirmed"), "customer cannot invoke admin state transition");
+accessor.HttpContext = null;
+Check(await Stock() == 10, "pending creation does not change inventory");
+Check((await Detail(pending)).Histories.Count == 1, "pending history created");
+Check((await Detail(pending)).Items[0].AddonServicesSummary == "Bao hanh", "add-on snapshot");
+Check(await queries.GetDetailAsync(pending, 2, default) is null, "foreign order detail hidden");
+Check((await queries.GetMyOrdersAsync(2, default)).Count == 0, "foreign orders hidden");
+Check((await queries.GetMyOrdersAsync(1, default)).Single().ItemCount == 2, "own orders list and item count");
+Check(!await real.CancelForCustomerAsync(pending, 2, default), "foreign cancellation rejected");
+Check(await real.CancelForCustomerAsync(pending, 1, default) && await Stock() == 10, "pending cancel does not restock");
+Check((await Detail(pending)).AllowedActions.Length == 0, "cancelled has no actions");
+Check(!await lifecycle.TransitionStateAsync(pending, "Confirmed"), "terminal state cannot reopen");
+
+var confirmed = await Create(new CartItemDto(1, 2, 100, null), new CartItemDto(1, 1, 100, null));
+Check(!await lifecycle.TransitionStateAsync(confirmed, "Delivered"), "invalid transition rejected");
+Check(await lifecycle.TransitionStateAsync(confirmed, "Confirmed") && await Stock() == 7, "confirm aggregates duplicate products and deducts once");
+Check(!await lifecycle.TransitionStateAsync(confirmed, "Confirmed") && await Stock() == 7, "repeat confirm cannot deduct again");
+Check(await real.CancelForCustomerAsync(confirmed, 1, default) && await Stock() == 10, "confirmed cancel restores inventory");
+Check(!await lifecycle.TransitionStateAsync(confirmed, "Cancelled") && await Stock() == 10, "repeat cancellation cannot restore again");
+Check((await Detail(confirmed)).Histories.Count == 3, "exactly three history events");
+
+var failed = await Create(new CartItemDto(1, 2, 100, null), new CartItemDto(2, 2, 100, null));
+Check(!await lifecycle.TransitionStateAsync(failed, "Confirmed"), "insufficient inventory rejects confirmation");
+Check(await Stock() == 10 && await Stock(2) == 1, "first inventory update rolled back on second product failure");
+Check((await Detail(failed)).Status == "Pending" && (await Detail(failed)).Histories.Count == 1, "failed transition rolls back status and history");
+
+var delivered = await Create(new CartItemDto(1, 1, 100, null));
+Check(await lifecycle.TransitionStateAsync(delivered, "Confirmed"), "confirm shipping order");
+Check(await lifecycle.TransitionStateAsync(delivered, "Shipping"), "confirmed -> shipping");
+Check((await Detail(delivered)).AllowedActions.Length == 0, "shipping cancellation hidden");
+Check(!await lifecycle.TransitionStateAsync(delivered, "Cancelled"), "shipping cannot cancel");
+Check(await lifecycle.TransitionStateAsync(delivered, "Delivered") && await Stock() == 9, "shipping -> delivered leaves stock deducted");
+Check(!await lifecycle.TransitionStateAsync(delivered, "Pending"), "delivered is terminal");
+Check((await queries.GetNotificationsAsync(1, default)).Count == 10, "notification history matches committed transitions");
+Check((await queries.GetNotificationsAsync(2, default)).Count == 0, "foreign notifications hidden");
+
+var controller = new OrdersController(queries, real);
+void SignIn(int userId) => controller.ControllerContext = new ControllerContext {
+    HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(
+        new[] { new Claim(ClaimTypes.NameIdentifier, userId.ToString()) }, "test")) }
+};
+SignIn(1);
+Check(await controller.Cancel(delivered, default) is ObjectResult { StatusCode: 400 }, "invalid customer cancellation returns HTTP 400");
+SignIn(2);
+Check(await controller.Detail(delivered, default) is ObjectResult { StatusCode: 404 }, "foreign order returns HTTP 404");
+Check(await controller.Cancel(delivered, default) is ObjectResult { StatusCode: 404 }, "foreign cancellation returns HTTP 404");
+Console.WriteLine("All OrderTracking smoke tests passed.");
+
+sealed class TestProductCommand(AppDbContext db) : IProductCommandService
+{
+    public Task<int> CreateProductAsync(CreateProductRequest request, CancellationToken ct = default) =>
+        throw new NotSupportedException();
+    public async Task<bool> AdjustStockAsync(int productId, int delta, CancellationToken ct = default)
+    {
+        var product = await db.Products.SingleOrDefaultAsync(x => x.Id == productId, ct);
+        if (product is null || product.StockQuantity + delta < 0) return false;
+        product.StockQuantity += delta;
+        await db.SaveChangesAsync(ct);
+        return true;
+    }
+}
