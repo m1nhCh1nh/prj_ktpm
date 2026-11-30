@@ -5,7 +5,7 @@ using ElectroShop.Api.Modules.Admin;
 using ElectroShop.Api.Modules.Checkout;
 using ElectroShop.Api.Shared.Common;
 using ElectroShop.Api.Shared.Contracts;
-using ElectroShop.Api.Shared.Contracts.Fakes;
+using ElectroShop.Api.Modules.OrderTracking;
 using ElectroShop.Api.Shared.Data;
 using ElectroShop.Api.Shared.Domain;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -87,12 +87,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 builder.Services.AddCors(options => options.AddPolicy("FrontendPolicy", policy =>
-    policy.WithOrigins(builder.Configuration["Frontend:Origin"] ?? "http://localhost:3000",
-        "http://127.0.0.1:3000").AllowAnyHeader().AllowAnyMethod()
+    policy.WithOrigins(builder.Configuration["Frontend:Origin"] ?? "http://localhost:5173",
+        "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173").AllowAnyHeader().AllowAnyMethod()
         .WithExposedHeaders("Content-Disposition")));
 
 builder.Services.AddCatalogModule();
 builder.Services.AddCheckoutModule(builder.Configuration);
+builder.Services.AddOrderTrackingModule();
 builder.Services.AddAdminModule(builder.Configuration, builder.Environment);
 
 var app = builder.Build();

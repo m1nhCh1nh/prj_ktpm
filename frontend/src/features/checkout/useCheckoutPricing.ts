@@ -1,5 +1,3 @@
-'use client'
-
 import { useEffect, useState } from 'react'
 import { errorMessage, previewCheckout, syncCartLines, type CheckoutSelection } from './checkoutApi'
 import type { CheckoutQuote, QuoteLine } from './types'

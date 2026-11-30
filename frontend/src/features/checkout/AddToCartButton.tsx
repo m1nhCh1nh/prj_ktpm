@@ -1,7 +1,5 @@
-'use client'
-
 import { Check, ShoppingCart } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import type { Product } from '@/shared/types'
 import { addToCart } from './cartStore'
@@ -15,6 +13,6 @@ export function AddToCartButton({ product, addon }: { product: Product; addon?: 
       className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">
       {added ? <Check size={18} /> : <ShoppingCart size={18} />}{soldOut ? 'Tạm hết hàng' : added ? 'Đã thêm vào giỏ hàng' : 'Thêm vào giỏ hàng'}
     </button>
-    {added && <Link href="/cart" className="block text-center text-sm font-semibold text-blue-700 hover:underline">Xem giỏ hàng và thanh toán →</Link>}
+    {added && <Link to="/cart" className="block text-center text-sm font-semibold text-blue-700 hover:underline">Xem giỏ hàng và thanh toán →</Link>}
   </div>
 }

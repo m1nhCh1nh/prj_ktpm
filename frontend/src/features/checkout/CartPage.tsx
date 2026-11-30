@@ -1,7 +1,5 @@
-'use client'
-
 import { Minus, Plus, ShoppingBag, Trash2, TriangleAlert } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { ProductImage } from '@/shared/ProductImage'
 import { useAuth } from '@/shared/useAuth'
 import { lineKey, removeItem, setQuantity, useCart } from './cartStore'
@@ -19,7 +17,7 @@ export function CartPage() {
     <ShoppingBag size={48} className="mx-auto text-slate-300" />
     <h1 className="mt-5 text-2xl font-bold text-slate-900">Giỏ hàng của bạn đang trống</h1>
     <p className="mt-2 text-slate-500">Hãy chọn vài sản phẩm công nghệ bạn thích nhé.</p>
-    <Link href="/" className="mt-7 inline-flex rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Tiếp tục mua sắm</Link>
+    <Link to="/" className="mt-7 inline-flex rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Tiếp tục mua sắm</Link>
   </section>
 
   const blocked = (lines ?? []).some(line => !line.isAvailable) || (isAuthenticated && quote !== null && !quote.canPlaceOrder)
@@ -37,12 +35,12 @@ export function CartPage() {
           const maxQuantity = stock > 0 ? Math.min(stock, 99) : 99
           const unitPrice = line?.isAvailable === false ? item.unitPrice : line?.unitPrice ?? item.unitPrice
           return <li key={key} className="flex gap-4 p-4 sm:p-5">
-            <Link href={`/products/${item.productId}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-100 bg-white">
+            <Link to={`/products/${item.productId}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-100 bg-white">
               <ProductImage src={line?.imageUrl ?? item.imageUrl} alt={item.name} className="h-full w-full object-contain p-2" />
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
-                <Link href={`/products/${item.productId}`} className="line-clamp-2 font-semibold text-slate-900 hover:text-blue-700">{line?.name ?? item.name}</Link>
+                <Link to={`/products/${item.productId}`} className="line-clamp-2 font-semibold text-slate-900 hover:text-blue-700">{line?.name ?? item.name}</Link>
                 <button type="button" onClick={() => removeItem(key)} aria-label={`Xóa ${item.name} khỏi giỏ`} className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={18} /></button>
               </div>
               {item.addonServicesSummary && <p className="mt-1 text-xs text-slate-500">Dịch vụ kèm: {item.addonServicesSummary} (+{formatVnd(item.addonSurcharge)})</p>}
@@ -66,10 +64,10 @@ export function CartPage() {
           : <div className="flex items-baseline justify-between border-t border-slate-200 pt-4"><span className="font-semibold text-slate-900">Tạm tính</span><span className="text-2xl font-bold text-orange-600">{formatVnd(guestSubtotal)}</span></div>}
         {!isAuthenticated && !authLoading && <p className="text-xs text-slate-500">VAT và phí vận chuyển sẽ được tính ở bước thanh toán.</p>}
         {isAuthenticated || authLoading
-          ? <Link href="/checkout" aria-disabled={blocked} className={`block rounded-xl px-6 py-3.5 text-center text-sm font-bold text-white ${blocked ? 'pointer-events-none bg-slate-300' : 'bg-blue-700 hover:bg-blue-800'}`}>Tiến hành thanh toán</Link>
-          : <Link href="/login?next=/checkout" className="block rounded-xl bg-blue-700 px-6 py-3.5 text-center text-sm font-bold text-white hover:bg-blue-800">Đăng nhập để thanh toán</Link>}
+          ? <Link to="/checkout" aria-disabled={blocked} className={`block rounded-xl px-6 py-3.5 text-center text-sm font-bold text-white ${blocked ? 'pointer-events-none bg-slate-300' : 'bg-blue-700 hover:bg-blue-800'}`}>Tiến hành thanh toán</Link>
+          : <Link to="/login?next=/checkout" className="block rounded-xl bg-blue-700 px-6 py-3.5 text-center text-sm font-bold text-white hover:bg-blue-800">Đăng nhập để thanh toán</Link>}
         {blocked && <p className="text-xs text-amber-700">Vui lòng xử lý các sản phẩm đang có cảnh báo (xóa hoặc giảm số lượng) trước khi thanh toán.</p>}
-        <Link href="/" className="block text-center text-sm font-medium text-slate-500 hover:text-blue-700">← Tiếp tục mua sắm</Link>
+        <Link to="/" className="block text-center text-sm font-medium text-slate-500 hover:text-blue-700">← Tiếp tục mua sắm</Link>
       </aside>
     </div>
   </section>

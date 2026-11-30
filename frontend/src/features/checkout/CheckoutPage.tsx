@@ -1,7 +1,5 @@
-'use client'
-
 import { CreditCard, FlaskConical, Truck, TriangleAlert } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { ProductImage } from '@/shared/ProductImage'
 import { useAuth } from '@/shared/useAuth'
@@ -63,12 +61,12 @@ export function CheckoutPage() {
   if (!isAuthenticated) return <section className="mx-auto max-w-lg px-5 py-20 text-center">
     <h1 className="text-2xl font-bold text-slate-900">Đăng nhập để thanh toán</h1>
     <p className="mt-2 text-slate-500">Giỏ hàng của bạn vẫn được giữ nguyên sau khi đăng nhập.</p>
-    <Link href="/login?next=/checkout" className="mt-7 inline-flex rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Đăng nhập</Link>
+    <Link to="/login?next=/checkout" className="mt-7 inline-flex rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Đăng nhập</Link>
   </section>
 
   if (items.length === 0) return <section className="mx-auto max-w-lg px-5 py-20 text-center">
     <h1 className="text-2xl font-bold text-slate-900">Chưa có sản phẩm để thanh toán</h1>
-    <Link href="/" className="mt-7 inline-flex rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Chọn sản phẩm</Link>
+    <Link to="/" className="mt-7 inline-flex rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Chọn sản phẩm</Link>
   </section>
 
   const recipientErrors = showErrors ? validateRecipient(recipient) : {}
@@ -128,7 +126,7 @@ export function CheckoutPage() {
               <p className="text-sm font-bold text-slate-900">{formatVnd(line.lineTotal)}</p>
             </li>)}
           </ul>
-          <Link href="/cart" className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline">← Chỉnh sửa giỏ hàng</Link>
+          <Link to="/cart" className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline">← Chỉnh sửa giỏ hàng</Link>
         </Card>
       </div>
 

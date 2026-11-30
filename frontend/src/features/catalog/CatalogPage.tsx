@@ -1,15 +1,13 @@
-'use client'
-
 import { ArrowRight, BadgeCheck, Headphones, Truck } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'react-router-dom'
 import { apiClient } from '@/shared/apiClient'
 import { ProductCard } from '@/shared/ProductCard'
 import type { ApiResponse, Category, Product } from '@/shared/types'
 import { ProductImage } from '@/shared/ProductImage'
 
 export function CatalogPage() {
-  const searchParams = useSearchParams()
+  const [searchParams] = useSearchParams()
   const query = searchParams.get('q')?.trim() ?? ''
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])

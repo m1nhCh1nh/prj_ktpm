@@ -1,7 +1,5 @@
-'use client'
-
 import { CheckCircle2, Copy, FlaskConical, TriangleAlert } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { formatVnd } from './format'
 import { OrderSummary } from './OrderSummary'
@@ -71,8 +69,8 @@ export function PaymentResult({ result, onDone }: { result: PlaceOrderResult; on
     </div>
 
     <div className="mt-8 flex flex-wrap justify-center gap-3">
-      <Link href="/orders" onClick={onDone} className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Xem đơn hàng của tôi</Link>
-      <Link href="/" onClick={onDone} className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tiếp tục mua sắm</Link>
+      <Link to="/orders" onClick={onDone} className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">Xem đơn hàng của tôi</Link>
+      <Link to="/" onClick={onDone} className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tiếp tục mua sắm</Link>
     </div>
   </section>
 }

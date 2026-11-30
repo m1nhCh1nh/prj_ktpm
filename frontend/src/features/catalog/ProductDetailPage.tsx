@@ -1,9 +1,6 @@
-'use client'
-
 import { ChevronRight, PackageCheck, ShieldCheck, Cpu } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { Link, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/apiClient'
 import { AddToCartButton } from '@/features/checkout/AddToCartButton'
 import { ProductImage } from '@/shared/ProductImage'
@@ -30,7 +27,7 @@ export function ProductDetailPage() {
   const specifications = Object.entries(details.specifications ?? {}).filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
   const type = product.productType === 'Laptop' ? 'Laptop' : product.productType === 'Phone' ? 'Điện thoại' : 'Thiết bị & linh kiện'
   return <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <nav className="mb-6 flex items-center gap-2 text-sm text-slate-400" aria-label="Đường dẫn"><Link href="/" className="hover:text-blue-700">Trang chủ</Link><ChevronRight size={14} /><span>{type}</span></nav>
+    <nav className="mb-6 flex items-center gap-2 text-sm text-slate-400" aria-label="Đường dẫn"><Link to="/" className="hover:text-blue-700">Trang chủ</Link><ChevronRight size={14} /><span>{type}</span></nav>
     <div className="grid items-start gap-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 lg:grid-cols-2">
       <div><div className="overflow-hidden rounded-xl border border-slate-100 bg-white"><ProductImage src={image} alt={product.name} loading="eager" className="aspect-square w-full object-contain p-6 sm:p-10" /></div>
         <div className="mt-4 flex flex-wrap gap-3">{images.map((url, index) => <button key={url} onClick={() => setImage(url)} aria-label={`Xem ảnh sản phẩm ${index + 1}`} aria-pressed={url === image} className={`h-20 w-20 overflow-hidden rounded-lg border-2 bg-white p-1 ${url === image ? 'border-blue-600' : 'border-slate-100 hover:border-slate-300'}`}><ProductImage src={url} alt={`Ảnh ${index + 1}`} className="h-full w-full object-contain" /></button>)}</div>

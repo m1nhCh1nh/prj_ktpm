@@ -1,5 +1,3 @@
-'use client'
-
 import { statuses } from './types'
 import { Info } from 'lucide-react'
 

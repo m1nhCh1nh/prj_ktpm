@@ -1,5 +1,3 @@
-'use client'
-
 import type { ImgHTMLAttributes } from 'react'
 import { productImageUrl } from './productImages'
 

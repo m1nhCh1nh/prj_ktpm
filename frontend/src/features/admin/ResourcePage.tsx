@@ -1,5 +1,3 @@
-'use client'
-
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { apiClient } from '@/shared/apiClient'
 import { errorMessage, read } from './adminApi'

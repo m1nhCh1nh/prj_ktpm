@@ -12,6 +12,7 @@ public static class OrderTrackingServiceExtensions
         services.AddScoped<OrderLifecycleService>();
         services.AddScoped<IOrderLifecycleService>(sp => sp.GetRequiredService<OrderLifecycleService>());
         services.AddScoped<OrderQueries>();
+        services.AddScoped<IAdminOrderQueryService, AdminOrderQueryService>();
         services.AddScoped<OrderTrackingDataSeeder>();
         services.AddSingleton<IOrderState, PendingState>();
         services.AddSingleton<IOrderState, ConfirmedState>();

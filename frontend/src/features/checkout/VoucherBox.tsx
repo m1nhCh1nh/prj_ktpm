@@ -1,7 +1,5 @@
-'use client'
-
 import { BadgePercent, X } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { setVoucherCode } from './cartStore'
 import { formatVnd } from './format'
@@ -19,7 +17,7 @@ export function VoucherBox({ code, result, loading, authenticated, next }: {
 
   if (!authenticated)
     return <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500"><BadgePercent size={16} className="mr-1.5 inline" />
-      <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-blue-700 hover:underline">Đăng nhập</Link> để nhập mã giảm giá.</p>
+      <Link to={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-blue-700 hover:underline">Đăng nhập</Link> để nhập mã giảm giá.</p>
 
   return <div>
     <label htmlFor="voucher-code" className="mb-2 block text-sm font-semibold text-slate-800">Mã giảm giá</label>
