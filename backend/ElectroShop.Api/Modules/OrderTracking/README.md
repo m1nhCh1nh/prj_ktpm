@@ -44,6 +44,39 @@ Các DTO dùng JSON camelCase, trạng thái dạng string và allowedActions g�
 5. TV5 gọi TransitionStateAsync từ endpoint admin-authorized. Trả ProblemDetails 400 khi false (hoặc 404 nếu admin đã kiểm tra không tồn tại); service chỉ cho Admin gọi qua HTTP. IProductCommandService thật phải được đăng ký thay fake và tham gia cùng transaction với AppDbContext của TV4. Khi fake còn được đăng ký, kho thật chưa được cập nhật.
 6. TV1 có thể cấu hình SMTP bằng environment variables: OrderTracking__Smtp__Host, OrderTracking__Smtp__Port (587 mặc định), OrderTracking__Smtp__From, OrderTracking__Smtp__EnableSsl (true mặc định), OrderTracking__Smtp__Username, OrderTracking__Smtp__Password. Không commit credentials.
 
+## Cấu hình Gmail SMTP (đã kiểm thử gửi email thật)
+
+Dùng một tài khoản Gmail của dự án (hoặc tài khoản cá nhân để demo), bật xác minh hai bước và tạo App Password tại https://myaccount.google.com/apppasswords. Không dùng mật khẩu đăng nhập Gmail thông thường.
+
+Trong PowerShell, từ repository root sau khi TV1 đã tích hợp DI và migration:
+
+```powershell
+cd backend/ElectroShop.Api
+$email = Read-Host "Gmail gui thong bao"
+$env:OrderTracking__Smtp__Host = "smtp.gmail.com"
+$env:OrderTracking__Smtp__Port = "587"
+$env:OrderTracking__Smtp__EnableSsl = "true"
+$env:OrderTracking__Smtp__From = $email
+$env:OrderTracking__Smtp__Username = $email
+$secret = Read-Host "Google App Password" -AsSecureString
+try {
+    $env:OrderTracking__Smtp__Password = [System.Net.NetworkCredential]::new("", $secret).Password -replace '\s',''
+    if ($env:OrderTracking__Smtp__Password.Length -ne 16) {
+        throw "App Password must contain 16 characters."
+    }
+    dotnet run
+} finally {
+    Remove-Item Env:OrderTracking__Smtp__Password -ErrorAction SilentlyContinue
+    $secret.Dispose()
+}
+```
+
+- Chạy API trong cùng cửa sổ PowerShell; không đóng cửa sổ khi đang kiểm thử. Khởi động lại API sau khi đổi tài khoản hoặc App Password.
+- Cổng 587 sử dụng STARTTLS qua SmtpClient hiện có; không cần package mới hay Mailpit.
+- Người nhận là email của khách hàng trong database, không phải email cố định trong code. Chỉ thử gửi tới hộp thư được phép kiểm thử.
+- Không lưu App Password vào source, appsettings, script, commit hoặc PR. Các biến trên chỉ tồn tại trong tiến trình PowerShell và các tiến trình con; khi dừng backend, script xóa biến chứa mật khẩu.
+- Kiểm tra Inbox/Spam/Sent và log backend nếu chưa nhận thư. SMTP là best-effort sau commit: email lỗi không làm đơn hàng đã hủy quay về trạng thái trước đó.
+
 ## Kiểm thử tại local (không cần thay file khóa hoặc database của nhóm)
 
 Tại repository root chạy:
@@ -59,4 +92,17 @@ npm.cmd run lint
 
 Smoke test sử dụng SQLite in-memory, schema EnsureCreated trong test riêng, service giả lập TV5 cập nhật kho thật trong cùng DbContext. Kiểm tra DI, JWT claims, ownership, allowedActions, chuyển sai luật, rollback khi thiếu kho, trừ/hoàn kho đúng một lần, trạng thái kết thúc, lịch sử, notifications và HTTP 400/404 từ controller. Test không dùng DB sản xuất, không chạy migration, không gửi email. `OrderTrackingSmokeTest.cs.txt` là source test riêng được copy vào project tạm và xóa sau khi chạy, tránh thay đổi solution/csproj khóa.
 
-Sau tích hợp TV1/TV3/TV5, chạy Swagger với JWT: tạo đơn qua checkout -> GET my/detail -> Admin Confirmed -> kiểm tra kho -> khách Cancel (hoặc Admin Shipping -> Delivered) -> kiểm tra timeline, thông báo, quyền sở hữu và kho. SMTP và full browser flow cần test thêm khi tất cả module đã tích hợp.
+### Kết quả demo tích hợp local (30/11/2026)
+
+Bản demo dùng worktree và SQLite riêng, đã nối route, DI và service cập nhật kho mô phỏng TV5 (cùng scoped AppDbContext). Không đưa worktree demo, database hoặc thông tin tài khoản vào repository.
+
+| Tình huống | Kết quả |
+| --- | --- |
+| Hủy đơn Pending (#6) trên website | PASS: Pending -> Cancelled; không hoàn kho |
+| Hủy đơn Confirmed (#7) trên website | PASS: Confirmed -> Cancelled; hoàn 1 sản phẩm |
+| InventoryUpdateObserver | PASS: tồn kho Laptop Gaming Demo từ 8 lên 9; database và GET /api/products/1 cùng xác nhận 9 |
+| OrderHistoryObserver | PASS: database ghi đúng các lần chuyển trạng thái của cả hai đơn |
+| EmailNotificationObserver với Gmail SMTP | PASS: người kiểm thử xác nhận nhận được email thật cho cả hai lần hủy |
+| Smoke test độc lập | 33/33 PASS; kiểm thử cả rollback khi không đủ kho |
+
+Sau tích hợp TV1/TV3/TV5, chạy lại luồng toàn hệ thống: đặt hàng qua Checkout -> GET my/detail -> Admin Confirmed -> kiểm tra kho -> khách Cancel (hoặc Admin Shipping -> Delivered) -> kiểm tra timeline, thông báo, quyền sở hữu và kho. Gmail SMTP đã kiểm thử trên hai sự kiện hủy trong demo; cần kiểm thử lại trên môi trường tích hợp chính thức và các trạng thái khác.
