@@ -1,25 +1,29 @@
-# ElectroShop frontend
+﻿# ElectroShop frontend
 
-Next.js App Router + React + TypeScript + Tailwind CSS. Không dùng Vite hoặc thư viện UI khác.
+Vite + React + React Router + TypeScript + Tailwind CSS, đồng bộ với nhánh TV1/TV4.
 
 ```powershell
 npm ci
-# Sao chép .env.example thành .env nếu chưa có
+Copy-Item .env.example .env # Chỉ khi chưa có .env
 npm run dev
 ```
 
-Truy cập `http://127.0.0.1:3000/admin`. API mặc định `http://localhost:5247/api`, cấu hình bằng `NEXT_PUBLIC_API_URL` trong `.env`. Xem tài khoản development và cách chạy API tại README ở thư mục gốc.
+Cửa hàng: `http://127.0.0.1:5173`; admin: `http://127.0.0.1:5173/admin`. API mặc định `http://localhost:5247/api`, cấu hình bằng `VITE_API_URL` trong `.env`. Khởi động lại dev server hoặc build lại khi đổi biến môi trường. Chỉ các biến `VITE_` công khai mới được đưa vào frontend; không lưu secret ở đây.
 
 ```powershell
 npm run build
-npm run start
 npm run typecheck
+npm run lint
+npm run test:validation
+npm run preview
 ```
 
-Routes: `src/app/`; UI admin: `src/features/admin/`; HTTP qua `src/shared/apiClient.ts`. AuthProvider gọi `/api/auth/me` để xác thực lại khi tải trang. API kiểm tra quyền Admin ở server; session hết hạn đưa về đăng nhập.
+`npm run preview`/`npm start` phục vụ `dist/` tại `http://127.0.0.1:4173`. Máy chủ triển khai phải fallback URL ứng dụng về `index.html` để hỗ trợ refresh/deep link.
 
-UI gồm Tổng quan, Sản phẩm, Danh mục, Đơn hàng, Tài khoản, Voucher và Báo cáo. Các route catalog/login/detail đã được chuyển sang Next.js; Build PC/Checkout/Orders khách hàng giữ placeholder chờ TV2/TV3/TV4.
+Routes ở `src/App.tsx`: catalog `/`, sản phẩm `/products/:id`, đăng nhập/đăng ký `/login`, giỏ hàng `/cart`, thanh toán `/checkout`, đơn khách hàng `/orders`, và admin `/admin/*`. Build PC giữ placeholder chờ TV2. Layout dùng `Outlet`; các trang dùng Link và hooks React Router. Form admin được khởi tạo lại khi chuyển giữa các loại resource.
 
-Admin dùng phong cách Zenith với sidebar đậm thu gọn được, tìm nhanh trang, menu mobile, biểu đồ SVG dùng dữ liệu API và bảng quản lý. Biểu đồ ở `src/features/admin/charts.tsx`; không thêm thư viện UI hoặc chart.
+UI admin gồm Tổng quan, Sản phẩm, Danh mục, Đơn hàng, Tài khoản, Voucher và Báo cáo. Giữ giao diện Zenith, sidebar đen thu gọn/mobile, biểu đồ SVG, validation từng trường, chọn/upload/preview ảnh và tải báo cáo qua Blob. Ảnh `/media/...` được lấy từ origin API qua `ProductImage`.
 
-Sidebar giữ màu đen theo yêu cầu; thống kê dùng cam/xanh ngọc/xanh đậm/vàng. `ProductImage` xử lý ảnh `/media/...` từ API và fallback local. Form sản phẩm có chọn file từ máy, validation ảnh 6 MB, preview sau upload và bỏ/đổi ảnh. Field errors ở từng ô nhập dùng `resourceValidation.ts`; chạy `npm run test:validation` để kiểm tra.
+HTTP qua `src/shared/apiClient.ts`; AuthProvider xác thực lại `/auth/me` khi tải trang. Admin guard chờ khôi phục phiên, giữ URL đích khi đăng nhập, kiểm tra role và xử lý token hết hạn. Backend kiểm tra quyền trên từng request.
+
+TV3 checkout, TV4 orders và TV5 admin dùng cùng dữ liệu đơn thật. Admin duyệt qua lifecycle TV4; chỉ observer của TV4 thay đổi tồn kho. VNPay/MoMo vẫn là giả lập. Xem cấu hình và giới hạn tích hợp ở README gốc.

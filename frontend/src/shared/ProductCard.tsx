@@ -1,5 +1,5 @@
 import { ArrowUpRight, PackageCheck } from 'lucide-react'
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import type { Product } from './types'
 import { ProductImage } from './ProductImage'
 
@@ -9,7 +9,7 @@ const formatPrice = (price: number) =>
 export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/70">
-      <Link href={`/products/${product.id}`} className="block">
+      <Link to={`/products/${product.id}`} className="block">
         <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
           <ProductImage
             src={product.imageUrl}

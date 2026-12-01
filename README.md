@@ -1,6 +1,6 @@
 # ElectroShop
 
-ASP.NET Core Web API (.NET 10), Entity Framework Core, SQLite, JWT và Swagger. Frontend dùng Next.js App Router, TypeScript và Tailwind CSS.
+ASP.NET Core Web API (.NET 10), Entity Framework Core, SQLite, JWT và Swagger. Frontend dùng Vite + React Router, TypeScript và Tailwind CSS.
 
 Giao diện admin tham khảo phong cách [Zenith Dashboard](https://zenith-shadcn.dashboardpack.com/dashboard): sidebar đậm có thu gọn/mobile, tông trung tính, thẻ thống kê, biểu đồ doanh thu/số đơn và phân bổ trạng thái. Phần giao diện được dựng bằng Tailwind trong repo, không có gói template thương mại được mua/cài.
 
@@ -24,8 +24,8 @@ Mở hai terminal PowerShell trong `G:\ktpm\prj_ktpm`:
 .\scripts\run-frontend.ps1
 ```
 
-- Admin: http://127.0.0.1:3000/admin
-- Cửa hàng: http://127.0.0.1:3000
+- Admin: http://127.0.0.1:5173/admin
+- Cửa hàng: http://127.0.0.1:5173
 - Swagger: http://localhost:5247/swagger
 - Health: http://localhost:5247/health
 - Tài khoản admin local: `admin@electroshop.local` / `Admin123!`.
@@ -36,9 +36,9 @@ Tài khoản admin chỉ được tạo lần đầu trong Development. Đổi `
 
 Đã tạo `.env` local và `.env.example` ở cả `backend/ElectroShop.Api/` và `frontend/`. Git bỏ qua `.env`; các script tự sao chép từ example khi file local chưa có.
 
-Backend đọc `.env` trong thư mục API. Biến môi trường của tiến trình được ưu tiên hơn file. SQLite lưu ở `backend/ElectroShop.Api/App_Data/electroshop.db`; không cần MySQL hay tài khoản SQL. EF tự áp dụng migration khi khởi động. Frontend dùng `NEXT_PUBLIC_API_URL`; khởi động lại/build lại Next.js khi đổi giá trị này.
+Backend đọc `.env` trong thư mục API. Biến môi trường của tiến trình được ưu tiên hơn file. SQLite lưu ở `backend/ElectroShop.Api/App_Data/electroshop.db`; không cần MySQL hay tài khoản SQL. EF tự áp dụng migration khi khởi động. Frontend dùng `VITE_API_URL`; khởi động lại/build lại Vite khi đổi giá trị này.
 
-Trên máy khác, cài .NET 10 SDK và Node.js 20.9 trở lên, sao chép các env example, chạy:
+Trên máy khác, cài .NET 10 SDK và Node.js 22.12 trở lên, sao chép các env example, chạy:
 
 ```powershell
 dotnet run --project backend/ElectroShop.Api --launch-profile http
@@ -70,27 +70,33 @@ Sản phẩm, danh mục, tài khoản và voucher lưu thật trong SQLite. Xó
 - Admin gọi `IOrderLifecycleService` và `IAdminOrderQueryService` qua Shared.Contracts, không tham chiếu implementation module khác.
 - Đây là Modular Monolith theo tài liệu; chưa triển khai một mô hình DDD đầy đủ.
 
-Nhánh TV1 đã được ghép để có Catalog/Auth/Core. TV2/TV3/TV4 chưa có implementation trong repo hiện tại. Development bật `Admin__UseDemoServices=true`: đơn hàng/doanh thu lấy dữ liệu mẫu được ghi rõ trên UI và file xuất; dữ liệu mẫu được lưu ở `App_Data/admin-demo-orders.json`. Chuyển đơn mẫu không trừ/hoàn kho.
+Đã merge toàn bộ nhánh hiện có trên GitHub vào `feature/tv5-admin`: `main`, TV1 catalog/auth, TV3 checkout và TV4 orders. TV2 chưa có nhánh triển khai nên Build PC vẫn là placeholder.
 
-Khi ghép TV4, đăng ký dịch vụ thật cho `IOrderLifecycleService` và `IAdminOrderQueryService` trước `AddAdminModule`, tắt demo. Chỉ `InventoryUpdateObserver` của TV4 gọi cập nhật kho. Ngoài Development, hệ thống không đăng ký dữ liệu mẫu; API đơn hàng/báo cáo trả 503 nếu chưa tích hợp TV4.
+`Program.cs` đăng ký `AddOrderTrackingModule` trước `AddAdminModule`. Checkout tạo đơn Pending thật; `IAdminOrderQueryService` đọc cùng dữ liệu TV4 cho dashboard, quản lý đơn và báo cáo. Migration `AddOrderTracking` tạo Orders, OrderItems và OrderStatusHistories khi API khởi động. Không dùng dữ liệu đơn mẫu, kể cả khi `.env` cũ còn bật `Admin__UseDemoServices`.
 
-Voucher hiện có dữ liệu thật và kiểm tra điều kiện trong SQLite; việc tính giảm giá, tiêu thụ lượt dùng nguyên tử và đối soát thanh toán thuộc luồng checkout TV3. TV2 cần cung cấp giá dịch vụ bổ sung đáng tin cậy khi ghép điều kiện voucher; hiện pipeline tính điều kiện dựa trên giá sản phẩm gốc tại server. Module ProductBuilder sẽ cung cấp ProductFactory theo phân công TV2.
+Chỉ `InventoryUpdateObserver` của TV4 trừ kho khi Pending → Confirmed, hoàn kho khi Confirmed → Cancelled; Pending → Cancelled không thay đổi kho. Admin gọi lifecycle qua Shared.Contracts. SMTP mặc định không cấu hình, thông báo email chỉ ghi log; xem README module OrderTracking nếu muốn bật gửi mail.
+
+TV3 tích hợp giỏ hàng, địa chỉ người nhận, voucher thật, chiến lược vận chuyển/giảm giá, VAT và thanh toán. VNPay/MoMo là giả lập; VietQR tạo hướng dẫn chuyển khoản theo cấu hình, chưa tự đối soát. TV3 tiêu thụ lượt voucher nguyên tử; TV2 cần cung cấp giá phụ phí dịch vụ đáng tin cậy khi được ghép.
 
 ## Kiểm tra
 
 ```powershell
 dotnet build backend/ElectroShop.sln
+dotnet test backend/ElectroShop.sln
 cd frontend
 npm run build
 npm run typecheck
+npm run lint
 npm run test:validation
 # Tại thư mục repo, sau khi API đã chạy:
 python scripts/smoke-test.py
 python scripts/test-catalog-assets.py
 ```
 
-Script smoke dùng Python stdlib, kiểm tra phân quyền, CRUD, cache, validation chain, danh mục, khóa tài khoản/token, voucher, chuyển trạng thái đơn mẫu và file xuất. Script tạo dữ liệu test local, ngừng bán sản phẩm test và cập nhật một trạng thái đơn mẫu; không chạy trên dữ liệu production. Đã kiểm tra 66 HTTP requests, dữ liệu biểu đồ, build backend/frontend và các route Next.js. PDF đã được render kiểm tra dấu tiếng Việt và bố cục. Phiên công cụ không có trình duyệt khả dụng để kiểm tra tương tác/hiển thị trực quan.
+Script smoke dùng Python stdlib, kiểm tra 78 HTTP requests: phân quyền, CRUD, cache, validation chain, địa chỉ, checkout → đơn thật → admin duyệt → trừ kho → khách hủy → hoàn kho, thông báo và xuất Excel/PDF. Chỉ chạy trên database development dùng riêng cho kiểm thử; script tạo tài khoản, sản phẩm và đơn test. Có 32 unit tests backend cho checkout, pricing và payment; frontend có 18 validation assertions. Không có trình duyệt khả dụng trong phiên tích hợp để kiểm tra hiển thị/tương tác trực quan.
 
 ## Quy trình nhóm
 
-Đang làm trên nhánh `feature/tv5-admin-nextjs`, chưa push. Frontend feature nằm tại `frontend/src/features/admin/`; routes tại `frontend/src/app/admin/`. Phần tích hợp được người dùng yêu cầu gồm Next.js, shared session/cache, cấu hình môi trường và migration AdminManagement (thêm Users.IsActive và Vouchers). Cần review các thay đổi core này khi ghép nhóm. Không push trực tiếp main; xem `AI_RULES.md`.
+Nhánh tích hợp: `feature/tv5-admin`. Frontend dùng Vite + React Router, routes tại `frontend/src/App.tsx`, UI admin tại `frontend/src/features/admin/`. Các nhánh nguồn vẫn giữ lịch sử Git qua merge commits. Không push trực tiếp main; xem `AI_RULES.md`.
+
+Khi triển khai frontend tĩnh, cấu hình máy chủ fallback các URL ứng dụng về `index.html` để tải trực tiếp hoặc refresh `/admin/*`, `/products/:id`, `/orders`, `/checkout` hoạt động. `npm run preview` phục vụ bản build tại `http://127.0.0.1:4173`.

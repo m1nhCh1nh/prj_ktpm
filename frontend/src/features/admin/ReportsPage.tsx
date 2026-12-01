@@ -1,5 +1,3 @@
-'use client'
-
 import { useState } from 'react'
 import { FileSpreadsheet, FileText, Download, CalendarDays, Info, Check } from 'lucide-react'
 import { downloadReport, errorMessage } from './adminApi'

@@ -1,10 +1,8 @@
-'use client'
-
 import { ChevronRight, PackageCheck, ShieldCheck, Cpu } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { Link, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/apiClient'
+import { AddToCartButton } from '@/features/checkout/AddToCartButton'
 import { ProductImage } from '@/shared/ProductImage'
 import type { ApiResponse, Product } from '@/shared/types'
 
@@ -29,7 +27,7 @@ export function ProductDetailPage() {
   const specifications = Object.entries(details.specifications ?? {}).filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
   const type = product.productType === 'Laptop' ? 'Laptop' : product.productType === 'Phone' ? 'Điện thoại' : 'Thiết bị & linh kiện'
   return <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <nav className="mb-6 flex items-center gap-2 text-sm text-slate-400" aria-label="Đường dẫn"><Link href="/" className="hover:text-blue-700">Trang chủ</Link><ChevronRight size={14} /><span>{type}</span></nav>
+    <nav className="mb-6 flex items-center gap-2 text-sm text-slate-400" aria-label="Đường dẫn"><Link to="/" className="hover:text-blue-700">Trang chủ</Link><ChevronRight size={14} /><span>{type}</span></nav>
     <div className="grid items-start gap-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 lg:grid-cols-2">
       <div><div className="overflow-hidden rounded-xl border border-slate-100 bg-white"><ProductImage src={image} alt={product.name} loading="eager" className="aspect-square w-full object-contain p-6 sm:p-10" /></div>
         <div className="mt-4 flex flex-wrap gap-3">{images.map((url, index) => <button key={url} onClick={() => setImage(url)} aria-label={`Xem ảnh sản phẩm ${index + 1}`} aria-pressed={url === image} className={`h-20 w-20 overflow-hidden rounded-lg border-2 bg-white p-1 ${url === image ? 'border-blue-600' : 'border-slate-100 hover:border-slate-300'}`}><ProductImage src={url} alt={`Ảnh ${index + 1}`} className="h-full w-full object-contain" /></button>)}</div>
@@ -40,7 +38,7 @@ export function ProductDetailPage() {
         <div className="my-6 rounded-xl bg-slate-50 p-5"><p className="text-sm text-slate-500">Giá bán</p><p className="mt-1 text-3xl font-bold tracking-tight text-orange-600">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.basePrice)}</p></div>
         <p className={`flex items-center gap-2 text-sm font-medium ${product.stockQuantity > 0 ? 'text-emerald-700' : 'text-amber-700'}`}><PackageCheck size={18} />{product.stockQuantity > 0 ? `Còn ${product.stockQuantity} sản phẩm trong kho` : 'Liên hệ để kiểm tra và cập nhật tồn kho'}</p>
         <div className="mt-6 border-t border-slate-100 pt-6"><h2 className="mb-3 flex items-center gap-2 font-semibold text-slate-900"><Cpu size={18} />Thông tin nổi bật</h2>{specifications.length ? <ul className="space-y-3 text-sm leading-6 text-slate-600">{specifications.slice(0, 5).map(([key, value]) => <li key={key}><span className="font-medium text-slate-800">{key}:</span> {String(value)}</li>)}</ul> : <p className="text-sm leading-6 text-slate-500">Thông số chi tiết đang được cập nhật.</p>}</div>
-        <Link href="/login" className="mt-7 inline-flex w-full justify-center rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-bold text-white hover:bg-blue-800">Đăng nhập để được hỗ trợ</Link>
+        <AddToCartButton product={product} />
         <p className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400"><ShieldCheck size={15} />Kiểm tra cấu hình và tình trạng sản phẩm trước khi mua</p>
       </div>
     </div>

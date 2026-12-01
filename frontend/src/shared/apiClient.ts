@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5247/api'
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5247/api'
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,

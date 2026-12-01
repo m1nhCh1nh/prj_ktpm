@@ -29,8 +29,8 @@ export async function downloadReport(format: 'excel' | 'pdf', from: string, to: 
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
-      try { const data = JSON.parse(await error.response.data.text()); throw new Error(data.title ?? 'Không thể xuất báo cáo.') }
-      catch (parsedError) { if (parsedError instanceof SyntaxError) throw new Error('Không thể xuất báo cáo.'); throw parsedError }
+      try { const data = JSON.parse(await error.response.data.text()); throw new Error(data.title ?? 'Không thể xuất báo cáo.', { cause: error }) }
+      catch (parsedError) { if (parsedError instanceof SyntaxError) throw new Error('Không thể xuất báo cáo.', { cause: parsedError }); throw parsedError }
     }
     throw error
   }

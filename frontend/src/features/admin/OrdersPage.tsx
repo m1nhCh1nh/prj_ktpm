@@ -1,14 +1,12 @@
-'use client'
-
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'react-router-dom'
 import { apiClient } from '@/shared/apiClient'
 import { errorMessage, read } from './adminApi'
 import { DemoNotice, Notice, Pagination, Status } from './components'
 import { dateTime, money, statuses, type Order, type OrderPage } from './types'
 
 export function OrdersPage() {
-  const params = useSearchParams()
+  const [params] = useSearchParams()
   const [data, setData] = useState<OrderPage | null>(null); const [page, setPage] = useState(1)
   const [query, setQuery] = useState(''); const [search, setSearch] = useState(''); const [status, setStatus] = useState('')
   const [selected, setSelected] = useState<Order | null>(null); const [target, setTarget] = useState(''); const [note, setNote] = useState('')

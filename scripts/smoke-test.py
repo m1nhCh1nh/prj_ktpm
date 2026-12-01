@@ -1,6 +1,6 @@
 """Integration checks against a running development API; uses only Python stdlib.
 
-Creates a temporary product (then marks it inactive) and a Customer account.
+Creates local test products, accounts and orders. Use a disposable development database.
 Run: python scripts/smoke-test.py
 """
 import io
@@ -78,22 +78,44 @@ try:
     assert not validate([{**item, 'quantity': 3}, {**item, 'quantity': 3}])
     assert not validate([item], 'INVALID')
     assert not validate([{**item, 'quantity': -1}])
+    # TV3 -> TV4 -> TV5: all three modules must share real orders and inventory.
+    checkout = {'items': [{'productId': product_id, 'quantity': 2}], 'voucherCode': None,
+                'shippingMethod': 'Standard', 'paymentMethod': 'VnPay'}
+    quote = request('/checkout/preview', 'POST', checkout, customer['accessToken'])['data']
+    assert quote['canPlaceOrder'] and quote['subTotal'] == 1400000
+    recipient = {'fullName': 'Smoke Test', 'phone': '0901234567', 'province': 'Da Nang',
+                 'district': 'Hai Chau', 'ward': 'Hoa Cuong', 'addressLine': '123 Test Street', 'note': None}
+    placed = request('/checkout/place-order', 'POST', {**checkout, 'recipient': recipient,
+        'expectedFinalTotal': quote['finalTotal']}, customer['accessToken'], 201)['data']
+    order_id = placed['orderId']
+    assert placed['payment']['isSimulated']
+    assert request(f'/admin/products/{product_id}', token=token)['data']['stockQuantity'] == 5
+    assert request('/checkout/last-recipient', token=customer['accessToken'])['data']['phone'] == recipient['phone']
+    assert any(o['id'] == order_id for o in request('/orders/my', token=customer['accessToken'])['data'])
+    request(f'/orders/{order_id}', token=token, expected=404)  # Another account cannot read it.
+    order = request(f'/admin/orders/{order_id}', token=token)['data']
+    assert order['userId'] == customer['user']['id'] and order['status'] == 'Pending'
+    assert order['allowedActions'] == ['Confirmed', 'Cancelled']
+    assert request('/admin/orders', token=token)['data']['isDemo'] is False
+    request(f'/admin/orders/{order_id}/state', 'PATCH', {'targetState': 'Unknown'}, token, 400)
+    request(f'/admin/orders/{order_id}/state', 'PATCH', {'targetState': 'Confirmed'}, customer['accessToken'], 403)
+    request(f'/admin/orders/{order_id}/state', 'PATCH', {'targetState': 'Confirmed', 'note': 'Smoke confirm'}, token)
+    assert request(f'/admin/products/{product_id}', token=token)['data']['stockQuantity'] == 3
+    assert request(f'/products/{product_id}')['data']['stockQuantity'] == 3
+    request(f'/admin/orders/{order_id}/state', 'PATCH', {'targetState': 'Confirmed'}, token, 400)
+    request(f'/orders/{order_id}/cancel', 'PATCH', token=customer['accessToken'])
+    assert request(f'/admin/products/{product_id}', token=token)['data']['stockQuantity'] == 5
+    detail = request(f'/orders/{order_id}', token=customer['accessToken'])['data']
+    assert detail['status'] == 'Cancelled' and len(detail['histories']) == 3
+    assert not detail['allowedActions']
+    notifications = request('/orders/notifications', token=customer['accessToken'])['data']
+    assert any(n['orderId'] == order_id and n['status'] == 'Cancelled' for n in notifications)
     request(f'/admin/products/{product_id}', 'DELETE', token=token)
     request(f'/products/{product_id}', expected=404)
     assert not any(p['id'] == product_id for p in request('/products')['data'])
     assert not validate([item])
 finally:
     request(f'/admin/products/{product_id}', 'DELETE', token=token)
-
-order = request('/admin/orders', token=token)['data']['items'][0]
-request(f'/admin/orders/{order["id"]}/state', 'PATCH', {'targetState': 'Unknown'}, token, 400)
-if order['allowedActions']:
-    stock_before = request('/admin/products/1', token=token)['data']['stockQuantity']
-    target = order['allowedActions'][0]
-    request(f'/admin/orders/{order["id"]}/state', 'PATCH', {'targetState': target, 'note': 'Smoke test'}, token)
-    updated_order = request(f'/admin/orders/{order["id"]}', token=token)['data']
-    assert updated_order['status'] == target and updated_order['history'][-1]['note'] == 'Smoke test'
-    assert request('/admin/products/1', token=token)['data']['stockQuantity'] == stock_before, 'Demo orders must not adjust real stock'
 
 # Category CRUD and cycle/reference guards.
 category = request('/admin/categories', 'POST', {'name': 'Test-' + uuid.uuid4().hex[:10], 'parentCategoryId': None}, token, 201)['data']['id']
@@ -135,7 +157,7 @@ request('/admin/reports/export?format=pdf&from=2026-11-28&to=2026-01-01', token=
 xlsx = request('/admin/reports/export?format=excel', token=token)
 with zipfile.ZipFile(io.BytesIO(xlsx)) as archive:
     assert 'xl/workbook.xml' in archive.namelist()
-    assert b'DH-' in archive.read('xl/sharedStrings.xml')
+    assert order['orderCode'].encode() in archive.read('xl/sharedStrings.xml')
 pdf = request('/admin/reports/export?format=pdf', token=token)
 assert pdf.startswith(b'%PDF-'), 'Not a valid PDF header'
-print(f'PASS: {checks} HTTP checks plus authorization, CRUD, cache invalidation, validation-chain and export assertions.')
+print(f'PASS: {checks} HTTP checks plus authorization, CRUD, cache invalidation, validation-chain, checkout, order lifecycle, stock and export assertions.')
