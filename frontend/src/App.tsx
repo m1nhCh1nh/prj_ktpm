@@ -7,24 +7,18 @@ import { ResourcePage } from '@/features/admin/ResourcePage'
 import { AuthPage } from '@/features/catalog/AuthPage'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ProductDetailPage } from '@/features/catalog/ProductDetailPage'
+import { BuildPcPage } from '@/features/build-pc/BuildPcPage'
 import { CartPage } from '@/features/checkout/CartPage'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
 import { MainLayout } from '@/shared/MainLayout'
-
-function BuildPcPlaceholder() {
-  return <section className="mx-auto max-w-7xl px-4 py-20 text-center">
-    <h1 className="text-3xl font-bold">Build PC</h1>
-    <p className="mt-3 text-slate-500">Chức năng đang được phát triển bởi TV2.</p>
-  </section>
-}
 
 export default function App() {
   return <Routes>
     <Route element={<MainLayout />}>
       <Route index element={<CatalogPage />} />
       <Route path="products/:id" element={<ProductDetailPage />} />
-      <Route path="build-pc" element={<BuildPcPlaceholder />} />
+      <Route path="build-pc" element={<BuildPcPage />} />
       <Route path="cart" element={<CartPage />} />
       <Route path="checkout" element={<CheckoutPage />} />
       <Route path="orders" element={<OrdersPage />} />

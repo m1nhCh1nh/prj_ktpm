@@ -10,6 +10,7 @@ export function MainLayout() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-5 px-5 py-5">
         <Link to="/" className="flex items-center gap-2 text-xl font-bold text-blue-700"><Cpu />ElectroShop</Link>
         <Link to="/">Sản phẩm</Link>
+        <Link to="/build-pc">Build PC</Link>
         <Link to="/admin" className="text-blue-700">Quản trị</Link>
         <CartLink />
         <Link to="/orders">Đơn hàng của tôi</Link>

@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/apiClient'
 import { AddToCartButton } from '@/features/checkout/AddToCartButton'
 import { ProductImage } from '@/shared/ProductImage'
+import { AddonSelector } from '@/features/build-pc/AddonSelector'
 import type { ApiResponse, Product } from '@/shared/types'
 
 type Specifications = { vendor?: string; specifications?: Record<string, unknown>; images?: string[] }
@@ -37,6 +38,7 @@ export function ProductDetailPage() {
         <p className="mt-3 text-sm text-slate-400">Mã sản phẩm: {product.sku ?? `SP-${product.id}`}</p>
         <div className="my-6 rounded-xl bg-slate-50 p-5"><p className="text-sm text-slate-500">Giá bán</p><p className="mt-1 text-3xl font-bold tracking-tight text-orange-600">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.basePrice)}</p></div>
         <p className={`flex items-center gap-2 text-sm font-medium ${product.stockQuantity > 0 ? 'text-emerald-700' : 'text-amber-700'}`}><PackageCheck size={18} />{product.stockQuantity > 0 ? `Còn ${product.stockQuantity} sản phẩm trong kho` : 'Liên hệ để kiểm tra và cập nhật tồn kho'}</p>
+        <AddonSelector product={product} />
         <div className="mt-6 border-t border-slate-100 pt-6"><h2 className="mb-3 flex items-center gap-2 font-semibold text-slate-900"><Cpu size={18} />Thông tin nổi bật</h2>{specifications.length ? <ul className="space-y-3 text-sm leading-6 text-slate-600">{specifications.slice(0, 5).map(([key, value]) => <li key={key}><span className="font-medium text-slate-800">{key}:</span> {String(value)}</li>)}</ul> : <p className="text-sm leading-6 text-slate-500">Thông số chi tiết đang được cập nhật.</p>}</div>
         <AddToCartButton product={product} />
         <p className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400"><ShieldCheck size={15} />Kiểm tra cấu hình và tình trạng sản phẩm trước khi mua</p>

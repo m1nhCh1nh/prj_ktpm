@@ -3,6 +3,7 @@ using System.Security.Claims;
 using ElectroShop.Api.Modules.Catalog;
 using ElectroShop.Api.Modules.Admin;
 using ElectroShop.Api.Modules.Checkout;
+using ElectroShop.Api.Modules.ProductBuilder;
 using ElectroShop.Api.Shared.Common;
 using ElectroShop.Api.Shared.Contracts;
 using ElectroShop.Api.Modules.OrderTracking;
@@ -94,6 +95,7 @@ builder.Services.AddCors(options => options.AddPolicy("FrontendPolicy", policy =
 builder.Services.AddCatalogModule();
 builder.Services.AddCheckoutModule(builder.Configuration);
 builder.Services.AddOrderTrackingModule();
+builder.Services.AddProductBuilderModule();
 builder.Services.AddAdminModule(builder.Configuration, builder.Environment);
 
 var app = builder.Build();

@@ -195,6 +195,38 @@ namespace ElectroShop.Api.Shared.Data.Migrations
                     b.ToTable("OrderStatusHistories", (string)null);
                 });
 
+            modelBuilder.Entity("ElectroShop.Api.Modules.ProductBuilder.Data.PcBuildRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BuildName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ComponentsJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("PcBuilds", (string)null);
+                });
+
             modelBuilder.Entity("ElectroShop.Api.Shared.Domain.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -334,6 +366,15 @@ namespace ElectroShop.Api.Shared.Data.Migrations
                     b.HasOne("ElectroShop.Api.Modules.OrderTracking.Order", null)
                         .WithMany("Histories")
                         .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ElectroShop.Api.Modules.ProductBuilder.Data.PcBuildRecord", b =>
+                {
+                    b.HasOne("ElectroShop.Api.Shared.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
