@@ -25,7 +25,6 @@ public static class DatabaseSeeder
                 BasePrice = 18_000_000m,
                 StockQuantity = 10,
                 Category = laptops,
-                ImageUrl = "https://placehold.co/600x400?text=Laptop",
                 SpecsJson = """{"cpu":"Intel Core i7","ram":"16GB","storage":"512GB SSD"}"""
             },
             new Product
@@ -36,7 +35,6 @@ public static class DatabaseSeeder
                 BasePrice = 12_500_000m,
                 StockQuantity = 8,
                 Category = phones,
-                ImageUrl = "https://placehold.co/600x400?text=Phone",
                 SpecsJson = """{"memory":"256GB","color":"Đen"}"""
             },
             new Product
@@ -47,7 +45,6 @@ public static class DatabaseSeeder
                 BasePrice = 3_000_000m,
                 StockQuantity = 10,
                 Category = components,
-                ImageUrl = "https://placehold.co/600x400?text=Component",
                 SpecsJson = """{"type":"Demo"}"""
             });
 

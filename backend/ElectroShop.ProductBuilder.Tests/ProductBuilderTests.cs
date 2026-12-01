@@ -31,6 +31,14 @@ internal static class Parts
 public class FactoryMethodTests
 {
     [Theory]
+    [InlineData("HDD", "Seagate Barracuda 2TB", ComponentSlot.Storage)]
+    [InlineData("Nguồn máy tính", "Corsair RM750e 750W", ComponentSlot.Psu)]
+    [InlineData("Vỏ case", "Corsair 4000D Airflow", ComponentSlot.Case)]
+    [InlineData("Tản nhiệt", "DeepCool AK620", ComponentSlot.Cooler)]
+    public void Build_pc_recognizes_store_category_names(string category, string productName, ComponentSlot expected) =>
+        Assert.Equal(expected, Parts.Component(category, productName).Slot);
+
+    [Theory]
     [InlineData("Laptop", typeof(LaptopItem))]
     [InlineData("Phone", typeof(SmartphoneItem))]
     [InlineData("Component", typeof(ComponentItem))]

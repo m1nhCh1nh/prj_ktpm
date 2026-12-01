@@ -7,7 +7,7 @@ export const resourceConfigs: Record<string, ResourceConfig> = {
     { key: 'name', label: 'Tên sản phẩm' }, { key: 'sku', label: 'SKU' }, { key: 'categoryName', label: 'Danh mục' }, { key: 'basePrice', label: 'Giá bán', format: 'money' }, { key: 'stockQuantity', label: 'Tồn kho' }, { key: 'isActive', label: 'Trạng thái', format: 'active' },
   ], fields: [
     { key: 'name', label: 'Tên sản phẩm', required: true, maxLength: 200 }, { key: 'sku', label: 'SKU', required: true, maxLength: 64 },
-    { key: 'productType', label: 'Loại sản phẩm', type: 'select', options: [['Laptop', 'Laptop'], ['Phone', 'Điện thoại'], ['Component', 'Linh kiện']], default: 'Laptop' },
+    { key: 'productType', label: 'Nhóm sản phẩm', type: 'select', options: [['Laptop', 'Laptop'], ['Phone', 'Điện thoại'], ['Component', 'Linh kiện']], default: 'Laptop' },
     { key: 'categoryId', label: 'Danh mục', type: 'select', source: 'categories', required: true },
     { key: 'basePrice', label: 'Giá bán (VND)', type: 'number', min: 0.01, max: 999999999999.99, step: '0.01', required: true },
     { key: 'stockQuantity', label: 'Số lượng tồn kho', type: 'number', min: 0, max: 2147483647, default: '0', required: true },

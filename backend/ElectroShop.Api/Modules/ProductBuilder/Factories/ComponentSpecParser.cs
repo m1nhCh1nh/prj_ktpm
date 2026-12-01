@@ -22,9 +22,9 @@ public static partial class ComponentSpecParser
             "bo mạch chủ" or "mainboard" => ComponentSlot.Mainboard,
             "bộ nhớ ram" or "ram" => ComponentSlot.Ram,
             "card đồ họa" or "card đồ hoạ" or "vga" => ComponentSlot.Vga,
-            "bộ nguồn" or "nguồn" or "psu" => ComponentSlot.Psu,
-            "ổ cứng ssd" or "ổ cứng" or "ssd" => ComponentSlot.Storage,
-            "vỏ máy" or "case" => ComponentSlot.Case,
+            "bộ nguồn" or "nguồn" or "nguồn máy tính" or "psu" => ComponentSlot.Psu,
+            "ổ cứng ssd" or "ổ cứng" or "ssd" or "hdd" => ComponentSlot.Storage,
+            "vỏ máy" or "vỏ case" or "case" => ComponentSlot.Case,
             "tản nhiệt" or "cooler" => ComponentSlot.Cooler,
             _ => ComponentSlot.Other
         };

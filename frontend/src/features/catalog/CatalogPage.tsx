@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router-dom'
 import { apiClient } from '@/shared/apiClient'
 import { ProductCard } from '@/shared/ProductCard'
 import type { ApiResponse, Category, Product } from '@/shared/types'
-import { ProductImage } from '@/shared/ProductImage'
 
 export function CatalogPage() {
   const [searchParams] = useSearchParams()
@@ -53,20 +52,16 @@ export function CatalogPage() {
   return (
     <>
       <section className="overflow-hidden bg-slate-950">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:py-20 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 md:py-20 xl:grid-cols-[1.1fr_0.9fr] lg:px-8">
           <div className="relative z-10">
-            <span className="inline-flex rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-blue-300">Công nghệ cho mọi ngày</span>
+            <span className="inline-flex rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-blue-300">Cửa hàng 4.0</span>
             <h1 className="mt-5 max-w-xl text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl">Nâng tầm trải nghiệm <span className="text-blue-400">công nghệ</span> của bạn</h1>
             <p className="mt-5 max-w-lg text-base leading-7 text-slate-300">Chọn thiết bị phù hợp, nhận tư vấn từ đội ngũ am hiểu và an tâm sử dụng với chính sách hậu mãi rõ ràng.</p>
             <a href="#san-pham" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-500">Khám phá sản phẩm <ArrowRight size={18} /></a>
           </div>
           <div className="relative">
             <div className="absolute -inset-8 rounded-full bg-blue-600/20 blur-3xl" />
-            <ProductImage src={products[0]?.imageUrl} alt={products[0]?.name ?? 'Thiết bị công nghệ tại ElectroShop'} className="relative aspect-[4/3] w-full rounded-3xl border border-white/10 bg-white object-contain p-8 shadow-2xl" loading="eager" />
-            <div className="absolute -bottom-4 left-4 rounded-2xl bg-white p-4 shadow-xl sm:left-8">
-              <p className="text-xs font-semibold text-slate-500">Tư vấn tận tâm</p>
-              <p className="mt-1 text-lg font-black text-slate-900">Chọn đúng, dùng bền</p>
-            </div>
+            <img src="/images/hero-electronics.svg" alt="Minh họa máy tính và linh kiện điện tử" className="relative aspect-[4/3] w-full rounded-3xl border border-white/10 bg-slate-950 object-contain p-3 shadow-2xl" fetchPriority="high" />
           </div>
         </div>
       </section>

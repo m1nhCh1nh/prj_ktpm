@@ -20,6 +20,18 @@ export function OrdersPage() {
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [page, search, status, refresh])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = query.trim()
+      if (next !== search) {
+        setSearch(next)
+        setPage(1)
+      }
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [query, search])
+
   useEffect(() => {
     const orderId = params.get('order')
     if (!orderId || !/^\d+$/.test(orderId)) return
@@ -54,10 +66,10 @@ export function OrdersPage() {
         <button className="btn btn-primary" disabled={saving || !target}>{saving ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}</button>
       </form> : <p className="text-sm text-slate-500">Đơn hàng đã kết thúc, không còn thao tác chuyển trạng thái.</p>}
     </section>}
-    <section className="panel"><form onSubmit={e => { e.preventDefault(); setSearch(query.trim()); setPage(1) }} className="mb-5 flex flex-wrap gap-3">
+    <section className="panel"><form onSubmit={e => e.preventDefault()} className="mb-5 flex flex-wrap gap-3">
       <input className="control max-w-sm" aria-label="Tìm đơn hàng" placeholder="Mã đơn hoặc tên khách hàng..." value={query} onChange={e => setQuery(e.target.value)} />
       <select className="control max-w-48" aria-label="Trạng thái đơn hàng" value={status} onChange={e => { setStatus(e.target.value); setPage(1) }}><option value="">Tất cả trạng thái</option>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
-      <button className="btn">Tìm kiếm</button><button type="button" className="btn" onClick={() => { setSearch(''); setQuery(''); setStatus(''); setPage(1); setRefresh(v => v + 1) }}>Làm mới</button>
+      <button type="button" className="btn" onClick={() => { setSearch(''); setQuery(''); setStatus(''); setPage(1); setRefresh(v => v + 1) }}>Làm mới</button>
     </form>{loading ? <p className="py-8 text-center" role="status">Đang tải đơn hàng...</p> : <div className="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{data?.items.map(order => <tr key={order.id}><td className="font-medium">{order.orderCode}</td><td>{order.customerName}</td><td>{dateTime(order.createdAt)}</td><td>{money(order.finalTotal)}</td><td><Status value={order.status} /></td><td><button className="btn whitespace-nowrap" onClick={() => open(order)}>Xem chi tiết</button></td></tr>)}{!data?.items.length && <tr><td colSpan={6} className="py-8 text-center text-slate-500">Không tìm thấy đơn hàng.</td></tr>}</tbody></table></div>}
       <Pagination page={page} total={data?.total ?? 0} onChange={setPage} />
     </section>

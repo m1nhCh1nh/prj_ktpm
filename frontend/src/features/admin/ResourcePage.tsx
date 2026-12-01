@@ -49,6 +49,17 @@ export function ResourcePage({ resource }: { resource: string }) {
     return () => controller.abort()
   }, [config, resource, page, search, active, categoryFilter, refresh])
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = query.trim()
+      if (next !== search) {
+        setSearch(next)
+        setPage(1)
+      }
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [query, search])
+
   function open(row?: Row) {
     const next: Record<string, string> = {}
     for (const field of config.fields) {
@@ -142,16 +153,17 @@ export function ResourcePage({ resource }: { resource: string }) {
             {options?.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select> : field.type === 'textarea' ? <textarea value={form[field.key]} rows={3} aria-invalid={!!fieldErrors[field.key]} maxLength={field.maxLength} onChange={e => change(field.key, e.target.value)} /> :
             <input type={field.type ?? 'text'} value={form[field.key]} aria-invalid={!!fieldErrors[field.key]} onChange={e => change(field.key, e.target.value)} required={field.required || (field.key === 'password' && editing === 'new')} min={field.min} max={field.max} step={field.step ?? (field.type === 'number' ? '1' : undefined)} maxLength={field.maxLength} minLength={field.key === 'password' ? 8 : undefined} autoComplete={field.type === 'password' ? 'new-password' : undefined} />}
+          {resource === 'products' && field.key === 'productType' && <span className="text-xs font-normal text-zinc-500">VGA/CPU/RAM là danh mục linh kiện, không phải nhóm sản phẩm riêng. Để Build PC nhận diện, chọn “Linh kiện” ở đây rồi chọn danh mục cụ thể bên dưới.</span>}
           {fieldErrors[field.key] && <span role="alert" className="text-xs font-normal text-red-600">{fieldErrors[field.key]}</span>}
         </label>
       })}</fieldset>
       <div className="mt-6 flex justify-end gap-3 border-t border-zinc-100 pt-5"><button type="button" className="btn" disabled={saving || uploading} onClick={() => setEditing(null)}>Hủy</button><button className="btn btn-primary" disabled={saving || uploading}><Save size={15} />{saving ? 'Đang lưu...' : uploading ? 'Đang tải ảnh...' : 'Lưu thay đổi'}</button></div>
     </form>}
-    <section className="panel"><form onSubmit={e => { e.preventDefault(); setSearch(query.trim()); setPage(1) }} className="mb-5 flex flex-wrap gap-3">
+    <section className="panel"><form onSubmit={e => e.preventDefault()} className="mb-5 flex flex-wrap gap-3">
       <div className="relative w-full max-w-sm"><Search size={16} className="pointer-events-none absolute left-3 top-3 text-zinc-400" /><input aria-label={`Tìm ${config.singular}`} className="control pl-9!" placeholder={`Tìm ${config.singular}...`} value={query} onChange={e => setQuery(e.target.value)} /></div>
       {resource !== 'categories' && <select className="control max-w-48" aria-label="Lọc trạng thái" value={active} onChange={e => { setActive(e.target.value); setPage(1) }}><option value="">Mọi trạng thái</option><option value="true">Hoạt động</option><option value="false">Ngừng hoạt động</option></select>}
       {resource === 'products' && <select className="control max-w-52" aria-label="Lọc danh mục sản phẩm" value={categoryFilter} onChange={e => { setCategoryFilter(e.target.value); setPage(1) }}><option value="">Tất cả danh mục</option>{categories.map(c => <option key={c.id} value={c.id}>{String(c.name)}</option>)}</select>}
-      <button className="btn">Tìm kiếm</button><button type="button" className="btn" onClick={() => { setSearch(''); setQuery(''); setActive(''); setCategoryFilter(''); setPage(1); setRefresh(v => v + 1) }}><RotateCcw size={14} />Làm mới</button>
+      <button type="button" className="btn" onClick={() => { setSearch(''); setQuery(''); setActive(''); setCategoryFilter(''); setPage(1); setRefresh(v => v + 1) }}><RotateCcw size={14} />Làm mới</button>
     </form>
       {loading ? <p className="py-8 text-center" role="status">Đang tải dữ liệu...</p> : <div className="table-wrap"><table><thead><tr>{config.columns.map(c => <th key={c.key}>{c.label}</th>)}<th>Thao tác</th></tr></thead><tbody>{rows.map(row => <tr key={row.id}>
         {config.columns.map(c => <td key={c.key} className="max-w-72 break-words">{cell(row, c.key, c.format)}</td>)}
