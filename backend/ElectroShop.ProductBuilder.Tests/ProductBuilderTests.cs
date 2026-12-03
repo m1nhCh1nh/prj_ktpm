@@ -142,10 +142,27 @@ public class DecoratorTests
     public void Decorators_stack_in_fixed_order()
     {
         var pricing = _addons.Decorate(Parts.Product("Laptop", "Laptop", 20_000_000m),
-            [AddonCodes.ScreenProtector, AddonCodes.GoldWarranty]);
-        // 5% của 20tr = 1.000.000 + dán màn laptop 250.000
-        Assert.Equal(21_250_000m, pricing.GetPrice());
-        Assert.Equal([AddonCodes.GoldWarranty, AddonCodes.ScreenProtector], pricing.GetAddons().Select(a => a.Code));
+            [AddonCodes.LaptopCleaning, AddonCodes.GoldWarranty]);
+        // 5% của 20tr = 1.000.000 + vệ sinh laptop 150.000
+        Assert.Equal(21_150_000m, pricing.GetPrice());
+        Assert.Equal([AddonCodes.GoldWarranty, AddonCodes.LaptopCleaning], pricing.GetAddons().Select(a => a.Code));
+    }
+
+    [Fact]
+    public void Laptop_offers_cleaning_instead_of_screen_protector()
+    {
+        var options = _addons.Options(Parts.Product("Laptop", "Laptop", 20_000_000m));
+
+        Assert.Equal([AddonCodes.GoldWarranty, AddonCodes.LaptopCleaning], options.Select(option => option.Code));
+        Assert.Equal(LaptopCleaningDecorator.FixedPrice, options.Single(option => option.Code == AddonCodes.LaptopCleaning).Price);
+    }
+
+    [Fact]
+    public void Laptop_cleaning_is_rejected_for_components()
+    {
+        var error = Assert.Throws<ApiException>(() =>
+            _addons.Decorate(Parts.Ram("RAM DDR5 16GB"), [AddonCodes.LaptopCleaning]));
+        Assert.Equal(400, error.StatusCode);
     }
 
     [Fact]

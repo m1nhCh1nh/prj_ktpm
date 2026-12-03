@@ -10,6 +10,7 @@ public static class CheckoutServiceExtensions
     {
         services.Configure<CheckoutOptions>(configuration.GetSection("Checkout"));
         services.Configure<VietQrOptions>(configuration.GetSection("Payment:VietQr"));
+        services.Configure<SePayOptions>(configuration.GetSection("Payment:SePay"));
         services.Configure<SandboxPaymentOptions>(configuration.GetSection("Payment:Sandbox"));
         services.AddMemoryCache();
         services.AddSingleton(TimeProvider.System);
@@ -28,7 +29,26 @@ public static class CheckoutServiceExtensions
         services.AddSingleton<VietQrImageBuilder>();
         services.AddSingleton<IPaymentGateway, VnPayAdapter>();
         services.AddSingleton<IPaymentGateway, MoMoAdapter>();
-        services.AddSingleton<IPaymentGateway, VietQrAdapter>();
+        var sePay = configuration.GetSection("Payment:SePay").Get<SePayOptions>() ?? new SePayOptions();
+        if (sePay.Enabled)
+        {
+            var vietQr = configuration.GetSection("Payment:VietQr").Get<VietQrOptions>() ?? new VietQrOptions();
+            if (string.IsNullOrWhiteSpace(sePay.WebhookApiKey) || string.IsNullOrWhiteSpace(sePay.AccountNumber))
+                throw new InvalidOperationException(
+                    "Payment:SePay:WebhookApiKey and Payment:SePay:AccountNumber are required when SePay is enabled.");
+            var qrAccountNumber = string.IsNullOrWhiteSpace(sePay.VirtualAccountNumber)
+                ? sePay.AccountNumber
+                : sePay.VirtualAccountNumber;
+            if (!qrAccountNumber.Trim().Equals(vietQr.AccountNo.Trim(), StringComparison.Ordinal))
+                throw new InvalidOperationException(
+                    "Payment:VietQr:AccountNo must match the configured SePay account or virtual account.");
+
+            services.AddSingleton<IPaymentGateway, SePayAdapter>();
+        }
+        else
+        {
+            services.AddSingleton<IPaymentGateway, VietQrAdapter>();
+        }
         services.AddSingleton<PaymentGatewayResolver>();
 
         // Facade và phụ trợ

@@ -23,6 +23,15 @@ public sealed class VietQrOptions
     public int ExpiryMinutes { get; set; } = 30;
 }
 
+/// <summary>SePay webhook authentication, linked bank account, and optional virtual account.</summary>
+public sealed class SePayOptions
+{
+    public bool Enabled { get; set; }
+    public string WebhookApiKey { get; set; } = "";
+    public string AccountNumber { get; set; } = "";
+    public string VirtualAccountNumber { get; set; } = "";
+}
+
 /// <summary>Khóa ký cho trình giả lập VnPay/MoMo (chỉ dùng cho môi trường dev, không phải khóa thật).</summary>
 public sealed class SandboxPaymentOptions
 {

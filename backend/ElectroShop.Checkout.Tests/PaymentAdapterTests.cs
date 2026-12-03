@@ -26,6 +26,19 @@ public class PaymentAdapterTests
     }
 
     [Fact]
+    public async Task SePay_adapter_builds_qr_with_order_reference_for_auto_reconciliation()
+    {
+        var gateway = new SePayAdapter(new VietQrImageBuilder(), Options.Create(new VietQrOptions()), TimeProvider.System);
+        var result = await gateway.CreatePaymentAsync(Request, CancellationToken.None);
+        Assert.False(gateway.IsSimulated);
+        Assert.Equal("SePay", result.Method);
+        Assert.Equal("QrImage", result.Kind);
+        Assert.Equal("SEP42", result.Reference);
+        Assert.Equal("ELECTROSHOP DH42", result.TransferNote);
+        Assert.Contains("amount=1020000", result.QrImageUrl!);
+    }
+
+    [Fact]
     public async Task VnPay_adapter_returns_simulated_unified_instruction()
     {
         var gateway = new VnPayAdapter(new VnPaySandboxClient(Options.Create(new SandboxPaymentOptions())), TimeProvider.System);

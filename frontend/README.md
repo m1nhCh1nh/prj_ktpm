@@ -22,7 +22,7 @@ npm run preview
 
 Routes ở `src/App.tsx`: catalog `/`, sản phẩm `/products/:id`, đăng nhập/đăng ký `/login`, giỏ hàng `/cart`, thanh toán `/checkout`, đơn khách hàng `/orders`, và admin `/admin/*`. Build PC giữ placeholder chờ TV2. Layout dùng `Outlet`; các trang dùng Link và hooks React Router. Form admin được khởi tạo lại khi chuyển giữa các loại resource.
 
-UI admin gồm Tổng quan, Sản phẩm, Danh mục, Đơn hàng, Tài khoản, Voucher và Báo cáo. Giữ giao diện Zenith, sidebar đen thu gọn/mobile, biểu đồ SVG, validation từng trường, chọn/upload/preview ảnh và tải báo cáo qua Blob. Ảnh `/media/...` được lấy từ origin API qua `ProductImage`.
+UI admin gồm Tổng quan, Sản phẩm, Danh mục, Đơn hàng, Tài khoản, Voucher và Báo cáo. Giữ giao diện Zenith, sidebar đen thu gọn/mobile, biểu đồ SVG, validation từng trường, chọn/upload/preview ảnh và tải báo cáo qua Blob. URL HTTPS của Cloudinary dùng trực tiếp; ảnh `/media/...` cũ được lấy từ origin API qua `ProductImage`.
 
 HTTP qua `src/shared/apiClient.ts`; AuthProvider xác thực lại `/auth/me` khi tải trang. Admin guard chờ khôi phục phiên, giữ URL đích khi đăng nhập, kiểm tra role và xử lý token hết hạn. Backend kiểm tra quyền trên từng request.
 

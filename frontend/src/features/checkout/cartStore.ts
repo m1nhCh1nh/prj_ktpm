@@ -5,6 +5,7 @@ import type { CartItem, Recipient } from './types'
 // bất kỳ component nào (kể cả của TV1/TV2) đều dùng được useCart()/addToCart().
 
 const STORAGE_KEY = 'electroshop.cart.v1'
+const USER_STORAGE_PREFIX = `${STORAGE_KEY}.user.`
 const MAX_LINES = 50
 const MAX_QUANTITY = 99
 
@@ -20,8 +21,20 @@ export const EMPTY_RECIPIENT: Recipient = { fullName: '', phone: '', province: '
 
 const EMPTY: CartState = { items: [], voucherCode: '', shippingMethod: 'Standard', paymentMethod: 'VietQr', recipient: EMPTY_RECIPIENT }
 
+function getInitialUserId(): number | null {
+  if (typeof window === 'undefined') return null
+  try {
+    if (!localStorage.getItem('accessToken')) return null
+    const user = JSON.parse(localStorage.getItem('user') ?? 'null') as { id?: unknown } | null
+    return typeof user?.id === 'number' && Number.isInteger(user.id) && user.id > 0 ? user.id : null
+  } catch {
+    return null
+  }
+}
+
+let activeUserId: number | null = getInitialUserId()
 let state: CartState = EMPTY
-let loaded = false
+let loadedKey: string | null = null
 const listeners = new Set<() => void>()
 
 const num = (value: unknown, fallback = 0) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback)
@@ -68,17 +81,30 @@ function sanitize(raw: unknown): CartState {
 }
 
 function load() {
-  if (loaded || typeof window === 'undefined') return
-  loaded = true
+  if (typeof window === 'undefined') return
+  const key = activeUserId === null ? STORAGE_KEY : `${USER_STORAGE_PREFIX}${activeUserId}`
+  if (loadedKey === key) return
   try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) state = sanitize(JSON.parse(stored))
-  } catch { /* Dữ liệu cũ hỏng: bắt đầu giỏ mới. */ }
+    let stored = localStorage.getItem(key)
+    if (!stored && activeUserId !== null) {
+      stored = localStorage.getItem(STORAGE_KEY)
+      if (stored) {
+        localStorage.setItem(key, stored)
+        localStorage.removeItem(STORAGE_KEY)
+      }
+    }
+    state = stored ? sanitize(JSON.parse(stored)) : EMPTY
+  } catch {
+    state = EMPTY
+  }
+  loadedKey = key
 }
 
 function commit(next: CartState) {
+  load()
   state = next
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)) } catch { /* Trình duyệt chặn lưu trữ: giỏ chỉ sống trong phiên. */ }
+  const key = activeUserId === null ? STORAGE_KEY : `${USER_STORAGE_PREFIX}${activeUserId}`
+  try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* Trình duyệt chặn lưu trữ: giỏ chỉ sống trong phiên. */ }
   listeners.forEach(listener => listener())
 }
 
@@ -86,7 +112,8 @@ function subscribe(listener: () => void) {
   load()
   listeners.add(listener)
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY) return
+    const key = activeUserId === null ? STORAGE_KEY : `${USER_STORAGE_PREFIX}${activeUserId}`
+    if (event.key !== key) return
     try { state = event.newValue ? sanitize(JSON.parse(event.newValue)) : EMPTY } catch { state = EMPTY }
     listeners.forEach(notify => notify())
   }
@@ -96,6 +123,16 @@ function subscribe(listener: () => void) {
 
 const getSnapshot = () => { load(); return state }
 const getServerSnapshot = () => EMPTY
+
+export function setCartUser(userId: number | null) {
+  load()
+  const nextUserId = typeof userId === 'number' && Number.isInteger(userId) && userId > 0 ? userId : null
+  if (activeUserId === nextUserId) return
+  activeUserId = nextUserId
+  loadedKey = null
+  load()
+  listeners.forEach(listener => listener())
+}
 
 /** Khóa dòng giỏ: cùng sản phẩm nhưng khác gói dịch vụ là hai dòng khác nhau. */
 export const lineKey = (item: Pick<CartItem, 'productId' | 'addonServicesSummary'>) =>
@@ -127,6 +164,39 @@ export function addToCart(product: AddToCartInput, quantity = 1, addon?: { surch
   } else if (state.items.length < MAX_LINES) {
     commit({ ...state, items: [...state.items, candidate] })
   }
+}
+
+export function addBatchToCart(products: readonly AddToCartInput[]): boolean {
+  load()
+  if (products.length === 0) return false
+
+  const items = [...state.items]
+  for (const product of products) {
+    const candidate: CartItem = {
+      productId: product.id,
+      name: product.name,
+      imageUrl: product.imageUrl,
+      unitPrice: product.basePrice,
+      quantity: 1,
+      stockQuantity: product.stockQuantity,
+      addonSurcharge: 0,
+      addonServicesSummary: null,
+    }
+    const existing = items.findIndex(item => lineKey(item) === lineKey(candidate))
+    if (existing >= 0) {
+      items[existing] = {
+        ...items[existing],
+        ...candidate,
+        quantity: Math.min(items[existing].quantity + candidate.quantity, MAX_QUANTITY),
+      }
+    } else {
+      if (items.length >= MAX_LINES) return false
+      items.push(candidate)
+    }
+  }
+
+  commit({ ...state, items })
+  return true
 }
 
 export function setQuantity(key: string, quantity: number) {

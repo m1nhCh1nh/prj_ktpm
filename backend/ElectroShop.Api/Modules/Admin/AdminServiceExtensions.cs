@@ -18,6 +18,8 @@ public static class AdminServiceExtensions
     {
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
         services.AddSingleton<ProductCacheVersion>();
+        services.AddSingleton<IProductImageStorage, CloudinaryProductImageStorage>();
+        services.AddScoped<IProductImageMigrationService, LocalProductImageMigrationService>();
         services.AddHttpContextAccessor();
         services.AddScoped<ProductCommandService>();
         services.AddScoped<IProductCommandService>(sp => sp.GetRequiredService<ProductCommandService>());

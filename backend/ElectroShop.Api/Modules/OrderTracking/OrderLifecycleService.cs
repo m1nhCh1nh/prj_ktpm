@@ -84,6 +84,54 @@ public sealed class OrderLifecycleService(
     public Task<bool> CancelForCustomerAsync(int orderId, int userId, CancellationToken cancellationToken) =>
         TransitionAsync(orderId, userId, nameof(OrderStatus.Cancelled), "Khách hàng yêu cầu hủy đơn.", cancellationToken);
 
+    public async Task<bool> TryConfirmSePayPaymentAsync(
+        int orderId, decimal amount, DateTimeOffset transactionDate, string transactionId,
+        CancellationToken cancellationToken = default)
+    {
+        if (orderId <= 0 || amount <= 0 || string.IsNullOrWhiteSpace(transactionId) || transactionId.Length > 100)
+            return false;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        OrderStateChanged change;
+        try
+        {
+            var historyNote = $"SePay xác nhận giao dịch {transactionId}.";
+            if (await db.Set<OrderStatusHistory>().AnyAsync(x => x.Note == historyNote, cancellationToken))
+                return false;
+
+            var order = await db.Set<Order>().Include(x => x.Items)
+                .SingleOrDefaultAsync(x => x.Id == orderId, cancellationToken);
+            if (order is null || order.Status != OrderStatus.Pending ||
+                !(order.PaymentMethod.Equals("SePay", StringComparison.OrdinalIgnoreCase) ||
+                  order.PaymentMethod.Equals("VietQr", StringComparison.OrdinalIgnoreCase)) ||
+                transactionDate.UtcDateTime < order.CreatedAt ||
+                Math.Round(order.FinalTotal, 0, MidpointRounding.AwayFromZero) != amount)
+                return false;
+
+            states.Get(order.Status).Transition(order, OrderStatus.Confirmed);
+            change = new OrderStateChanged(order, OrderStatus.Pending, OrderStatus.Confirmed,
+                historyNote);
+            await NotifyBeforeCommitAsync(change, cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            db.ChangeTracker.Clear();
+            return false;
+        }
+        catch
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            db.ChangeTracker.Clear();
+            throw;
+        }
+
+        await NotifyAfterCommitAsync(change, cancellationToken);
+        return true;
+    }
+
     private async Task<bool> TransitionAsync(int orderId, int? userId, string targetState, string? note,
         CancellationToken cancellationToken)
     {

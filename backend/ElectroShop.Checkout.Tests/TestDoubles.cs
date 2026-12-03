@@ -48,6 +48,8 @@ internal sealed class FakeLifecycle : IOrderLifecycleService
     }
     public Task<bool> TransitionStateAsync(int orderId, string targetState, string? note = null,
         CancellationToken cancellationToken = default) => Task.FromResult(true);
+    public Task<bool> TryConfirmSePayPaymentAsync(int orderId, decimal amount, DateTimeOffset transactionDate, string transactionId,
+        CancellationToken cancellationToken = default) => Task.FromResult(false);
 }
 
 internal sealed class FakeEligibility(bool valid = true) : IVoucherEligibilityService

@@ -14,6 +14,7 @@ public static class PaymentMethods
     public const string VnPay = "VnPay";
     public const string MoMo = "MoMo";
     public const string VietQr = "VietQr";
+    public const string SePay = "SePay";
 }
 
 // ---------- Request DTO (JSON camelCase). Không có UserId: luôn lấy từ JWT. ----------

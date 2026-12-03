@@ -78,3 +78,25 @@ public sealed class VietQrAdapter(VietQrImageBuilder builder, IOptions<VietQrOpt
             time.GetUtcNow().UtcDateTime.AddMinutes(_options.ExpiryMinutes)));
     }
 }
+
+/// <summary>Creates a bank QR whose incoming transfers are reconciled through a SePay webhook.</summary>
+public sealed class SePayAdapter(VietQrImageBuilder builder, IOptions<VietQrOptions> options, TimeProvider time) : IPaymentGateway
+{
+    private readonly VietQrOptions _options = options.Value;
+    public string Method => PaymentMethods.SePay;
+    public string DisplayName => "SePay - chuyển khoản tự động";
+    public string Description => $"Quét QR chuyển khoản tới {_options.BankName}; SePay sẽ tự xác nhận khi nhận được tiền.";
+    public bool IsSimulated => false;
+
+    public Task<PaymentInstruction> CreatePaymentAsync(PaymentRequest request, CancellationToken cancellationToken)
+    {
+        var note = PaymentText.TransferNote(request.OrderId);
+        var url = builder.BuildImageUrl(_options.BankBin, _options.AccountNo, _options.Template,
+            PaymentText.ToWholeVnd(request.Amount), note, _options.AccountName);
+        return Task.FromResult(new PaymentInstruction(
+            Method, "QrImage", "AwaitingPayment", false, $"SEP{request.OrderId}", request.Amount,
+            "Chuyển đúng số tiền và nội dung. SePay tự gửi xác nhận giao dịch; trạng thái đơn sẽ được cập nhật tự động.",
+            url, new PaymentBankInfo(_options.BankName, _options.AccountNo, _options.AccountName), note,
+            time.GetUtcNow().UtcDateTime.AddMinutes(_options.ExpiryMinutes)));
+    }
+}

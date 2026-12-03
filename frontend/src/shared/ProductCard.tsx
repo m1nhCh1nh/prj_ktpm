@@ -16,7 +16,6 @@ export function ProductCard({ product }: { product: Product }) {
             alt={product.name}
             className="h-full w-full bg-white object-contain p-5 transition duration-300 group-hover:scale-105"
           />
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-slate-700">{product.productType}</span>
         </div>
         <div className="p-4">
           <h3 className="line-clamp-2 min-h-12 font-bold leading-6 text-slate-800 group-hover:text-blue-700">{product.name}</h3>

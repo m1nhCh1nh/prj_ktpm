@@ -1,0 +1,23 @@
+@baseUrl = http://localhost:5247
+@adminToken = replace-with-admin-access-token
+
+### Upload a product image (multipart/form-data)
+POST {{baseUrl}}/api/admin/assets/products
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data; boundary=ElectroShopBoundary
+
+--ElectroShopBoundary
+Content-Disposition: form-data; name="file"; filename="product.jpg"
+Content-Type: image/jpeg
+
+< ./product.jpg
+--ElectroShopBoundary--
+
+### Migrate existing local product image URLs to Cloudinary
+POST {{baseUrl}}/api/admin/assets/products/migrate-local
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "confirm": true
+}

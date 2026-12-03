@@ -4,10 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Box, CircleCheck, CircleX, CircuitBoard, Cpu, Fan, HardDrive, Info, Loader2, MemoryStick, Monitor, RotateCcw,
-  Save, Search, Sparkles, Trash2, TriangleAlert, Zap,
+  Save, Search, ShoppingCart, Sparkles, Trash2, TriangleAlert, Zap,
 } from 'lucide-react'
 import { ProductImage } from '@/shared/ProductImage'
 import { useAuth } from '@/shared/useAuth'
+import { addBatchToCart } from '@/features/checkout/cartStore'
 import { buildPcApi, errorMessage, formatVnd } from './buildPcApi'
 import { estimatedLoad, incompatibility, specChips, type Selected } from './compatibility'
 import type { PcBuildPreview, PcBuildSelection, PcBuildSlot, PcPart, SavedPcBuild, SlotKey } from './types'
@@ -31,6 +32,7 @@ export function BuildPcPage() {
   const [openSlot, setOpenSlot] = useState<SlotKey | null>(null)
   const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useState('')
+  const [cartFeedback, setCartFeedback] = useState<{ key: string; ok: boolean; text: string } | null>(null)
   const restored = useRef(false)
 
   // Tải danh sách bước và linh kiện của mọi bước một lần.
@@ -91,9 +93,25 @@ export function BuildPcPage() {
   const current = preview?.key === selectionKey ? preview.data : null
   const total = current?.totalPrice ?? clientTotal
   const load = current?.estimatedPower ?? estimatedLoad(selected)
+  const hasOutOfStockPart = current?.components.some(part => part.stockQuantity <= 0) ?? false
 
   const choose = (part: PcPart) => { setSelected(s => ({ ...s, [part.slot]: part })); setOpenSlot(null); setNotice('') }
   const remove = (slot: SlotKey) => setSelected(s => { const next = { ...s }; delete next[slot]; return next })
+  const addBuildToCart = () => {
+    if (!current || !current.isComplete || !current.isCompatible || hasOutOfStockPart) return
+    const added = addBatchToCart(current.components.map(part => ({
+      id: part.productId,
+      name: part.name,
+      imageUrl: part.imageUrl,
+      basePrice: part.price,
+      stockQuantity: part.stockQuantity,
+    })))
+    setCartFeedback({
+      key: selectionKey,
+      ok: added,
+      text: added ? 'Đã thêm toàn bộ cấu hình vào giỏ hàng.' : 'Giỏ hàng đã đạt giới hạn, hãy bớt sản phẩm rồi thử lại.',
+    })
+  }
 
   const suggest = async (profile: 'office' | 'gaming') => {
     setNotice('')
@@ -171,6 +189,15 @@ export function BuildPcPage() {
               : <p className="flex items-center gap-2 font-semibold text-amber-700"><TriangleAlert size={16} />Tương thích, còn thiếu linh kiện bắt buộc</p>}
           </div>
           {current && current.issues.some(i => !i.slot) && <ul className="mt-3 space-y-1">{current.issues.filter(i => !i.slot).map(i => <IssueLine key={i.message} severity={i.severity} message={i.message} />)}</ul>}
+          {current?.isComplete && current.isCompatible && <div className="mt-4 border-t border-slate-100 pt-4">
+            <button type="button" onClick={addBuildToCart} disabled={hasOutOfStockPart}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">
+              <ShoppingCart size={18} />{hasOutOfStockPart ? 'Có linh kiện tạm hết hàng' : 'Thêm cả bộ vào giỏ hàng'}
+            </button>
+            {hasOutOfStockPart && <p className="mt-2 text-xs text-amber-700">Hãy thay linh kiện hết hàng trước khi mua cấu hình.</p>}
+            {cartFeedback?.key === selectionKey && <p role={cartFeedback.ok ? 'status' : 'alert'} className={`mt-2 text-sm ${cartFeedback.ok ? 'text-emerald-700' : 'text-red-700'}`}>{cartFeedback.text}</p>}
+            {cartFeedback?.key === selectionKey && cartFeedback.ok && <Link to="/cart" className="mt-2 block text-center text-sm font-semibold text-blue-700 hover:underline">Xem giỏ hàng và thanh toán →</Link>}
+          </div>}
         </div>
         <SavedBuilds isAuthenticated={isAuthenticated} canSave={!!current && current.isCompatible && current.components.length > 0}
           selection={selection} onLoad={applySelection} />

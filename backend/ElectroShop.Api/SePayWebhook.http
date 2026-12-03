@@ -1,0 +1,29 @@
+@baseUrl = http://localhost:5247
+@webhookApiKey = replace-with-Payment__SePay__WebhookApiKey
+
+### SePay webhook: unmatched test transaction should be safely acknowledged
+POST {{baseUrl}}/api/webhooks/sepay
+Authorization: Apikey {{webhookApiKey}}
+Content-Type: application/json
+
+{
+  "id": 999999999,
+  "accountNumber": "replace-with-configured-account-number",
+  "transactionDate": "2026-12-04 12:00:00",
+  "content": "ELECTROSHOP DH2147483647",
+  "transferType": "in",
+  "transferAmount": 1000
+}
+
+### Missing/wrong API key should return 401
+POST {{baseUrl}}/api/webhooks/sepay
+Content-Type: application/json
+
+{
+  "id": 999999998,
+  "accountNumber": "replace-with-configured-account-number",
+  "transactionDate": "2026-12-04 12:00:00",
+  "content": "ELECTROSHOP DH2147483647",
+  "transferType": "in",
+  "transferAmount": 1000
+}

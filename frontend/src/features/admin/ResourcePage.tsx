@@ -132,7 +132,7 @@ export function ResourcePage({ resource }: { resource: string }) {
   }
   return <><div className="mb-7 flex flex-wrap items-start justify-between gap-4"><div><h1>{config.title}</h1><p className="text-sm text-zinc-500">{config.description}</p></div><button className="btn btn-primary" disabled={saving || uploading} onClick={() => open()}><Plus size={16} />Thêm {config.singular}</button></div>
     <Notice error={error} success={success} />
-    {resource === 'products' && <p className="mb-5 text-xs leading-5 text-zinc-500">Ảnh sản phẩm được lưu local. Tồn kho lấy theo dữ liệu công khai; số lượng 0 cần được kiểm tra và cập nhật trước khi bán.</p>}
+    {resource === 'products' && <p className="mb-5 text-xs leading-5 text-zinc-500">Ảnh tải mới được lưu trên Cloudinary; ảnh local cũ vẫn cần máy chủ API chứa file. Tồn kho lấy theo dữ liệu công khai; số lượng 0 cần được kiểm tra và cập nhật trước khi bán.</p>}
     {editing !== null && <form ref={formRef} onSubmit={save} noValidate className="panel mb-6 scroll-mt-5" aria-label={`Form ${config.singular}`}>
       <div className="mb-6 flex items-start justify-between border-b border-zinc-100 pb-5"><div><h2>{editing === 'new' ? 'Thêm' : 'Sửa'} {config.singular}</h2><p className="mt-1 text-sm text-zinc-400">Điền thông tin bên dưới. Các trường có * là bắt buộc.</p></div><button type="button" className="icon-btn" aria-label="Đóng form" onClick={() => setEditing(null)} disabled={saving || uploading}><X size={18} /></button></div>
       <fieldset disabled={saving || uploading} className="grid gap-5 sm:grid-cols-2">{config.fields.map(field => {
@@ -142,7 +142,7 @@ export function ResourcePage({ resource }: { resource: string }) {
           <div className={`flex flex-wrap items-center gap-5 rounded-xl border border-dashed p-5 ${fieldErrors.imageUrl ? 'border-red-300 bg-red-50/30' : 'border-orange-200 bg-orange-50/30'}`}>
             <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-white">{form.imageUrl ? <ProductImage src={form.imageUrl} alt="Xem trước ảnh sản phẩm" className="h-full w-full object-contain p-2" /> : <ImagePlus size={30} strokeWidth={1.3} className="text-zinc-300" />}</div>
             <div><label className="btn cursor-pointer bg-white"><Upload size={16} />{uploading ? 'Đang tải ảnh lên...' : form.imageUrl ? 'Chọn ảnh khác từ máy' : 'Tải ảnh từ máy'}<input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" aria-label="Chọn file ảnh sản phẩm" disabled={uploading || saving} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; void upload(file) }} /></label>
-              <p className="mt-2 text-xs leading-5 text-zinc-500">JPG, PNG hoặc WebP · Tối đa 6 MB.<br />Ảnh sẽ được lưu local và tối ưu để hiển thị.</p>
+              <p className="mt-2 text-xs leading-5 text-zinc-500">JPG, PNG hoặc WebP · Tối đa 6 MB.<br />Ảnh được tối ưu WebP rồi tải lên Cloudinary.</p>
               {form.imageUrl && <div className="mt-2 flex items-center gap-3"><span className="inline-flex items-center gap-1 text-xs text-emerald-700"><CheckCircle2 size={13} />Đã có ảnh</span><button type="button" className="text-xs text-red-600 hover:underline" onClick={() => change('imageUrl', '')}>Bỏ ảnh</button></div>}
             </div>
           </div>{fieldErrors.imageUrl && <p role="alert" className="mt-2 text-sm text-red-600">{fieldErrors.imageUrl}</p>}

@@ -54,12 +54,23 @@ public sealed class ScreenProtectorDecorator(IProductPricing inner, CatalogItem 
         ?? throw new InvalidOperationException("Sản phẩm không có màn hình để dán.");
 }
 
+/// <summary>Vệ sinh laptop tại cửa hàng với mức phí cố định.</summary>
+public sealed class LaptopCleaningDecorator(IProductPricing inner, CatalogItem item) : ProductPricingDecorator(inner, item)
+{
+    public const decimal FixedPrice = 150_000m;
+    public override string Code => AddonCodes.LaptopCleaning;
+    public override string Name => "Vệ sinh laptop";
+    public override string Description => "Vệ sinh bên ngoài và hệ thống tản nhiệt laptop tại cửa hàng.";
+    public override decimal Surcharge => FixedPrice;
+}
+
 /// <summary>Danh mục dịch vụ: ánh xạ mã → cách bọc Decorator, theo thứ tự áp dụng cố định.</summary>
 public sealed class AddonCatalog
 {
     private static readonly (string Code, Func<IProductPricing, CatalogItem, ProductPricingDecorator> Wrap)[] Decorators =
     [
         (AddonCodes.GoldWarranty, (inner, item) => new WarrantyDecorator(inner, item)),
+        (AddonCodes.LaptopCleaning, (inner, item) => new LaptopCleaningDecorator(inner, item)),
         (AddonCodes.ScreenProtector, (inner, item) => new ScreenProtectorDecorator(inner, item)),
     ];
 

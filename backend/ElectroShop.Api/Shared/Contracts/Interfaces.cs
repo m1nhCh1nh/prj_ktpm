@@ -39,6 +39,13 @@ public interface IOrderLifecycleService
         string targetState,
         string? note = null,
         CancellationToken cancellationToken = default);
+
+    Task<bool> TryConfirmSePayPaymentAsync(
+        int orderId,
+        decimal amount,
+        DateTimeOffset transactionDate,
+        string transactionId,
+        CancellationToken cancellationToken = default);
 }
 
 public interface IAuthService

@@ -18,6 +18,12 @@ public sealed record AdminProductDto(int Id, string Name, string Sku, string Pro
     string? SpecsJson, string? ImageUrl, bool IsActive);
 public sealed record PageResult<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);
 public sealed record StateChangeRequest([Required] string TargetState, [StringLength(500)] string? Note);
+
+/// <summary>Confirms migration of existing local product images to Cloudinary.</summary>
+public sealed record MigrateLocalProductImagesRequest
+{
+    public bool Confirm { get; init; }
+}
 public sealed record ReportPeriod(DateTime From, DateTime To)
 {
     public static ReportPeriod Create(DateTime? from, DateTime? to)

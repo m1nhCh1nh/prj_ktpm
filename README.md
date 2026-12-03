@@ -4,11 +4,11 @@ ASP.NET Core Web API (.NET 10), Entity Framework Core, SQLite, JWT và Swagger. 
 
 Giao diện admin tham khảo phong cách [Zenith Dashboard](https://zenith-shadcn.dashboardpack.com/dashboard): sidebar đậm có thu gọn/mobile, tông trung tính, thẻ thống kê, biểu đồ doanh thu/số đơn và phân bổ trạng thái. Phần giao diện được dựng bằng Tailwind trong repo, không có gói template thương mại được mua/cài.
 
-Theo ảnh mẫu mới: giữ sidebar đen, dùng cam, xanh ngọc, xanh đậm và vàng cho thẻ thống kê/sparkline và biểu đồ. Form có validation từng trường và upload ảnh từ máy (JPG/PNG/WebP, tối đa 6 MB), xem trước, thay/bỏ ảnh. Backend giải mã ảnh, kiểm tra kích thước, xoay theo metadata, tối ưu tối đa 1600px và lưu WebP với tên mới. Không cần dán URL.
+Theo ảnh mẫu mới: giữ sidebar đen, dùng cam, xanh ngọc, xanh đậm và vàng cho thẻ thống kê/sparkline và biểu đồ. Form có validation từng trường và upload ảnh từ máy (JPG/PNG/WebP, tối đa 6 MB), xem trước, thay/bỏ ảnh. Backend giải mã ảnh, kiểm tra kích thước, xoay theo metadata, tối ưu tối đa 1600px thành WebP rồi tải lên Cloudinary. Không cần dán URL.
 
 Đã crawl và nhập 300 sản phẩm/12 danh mục từ Xuân Vinh vào SQLite, tải local 624 ảnh sản phẩm và 6 assets. Dữ liệu JSON và báo cáo crawl trong `data/xuanvinh/` chỉ lưu local, được Git bỏ qua. Có thể tạo lại bằng `python scripts/crawl-xuanvinh.py --limit 300`, sau đó nhập bằng `python scripts/crawl-xuanvinh.py --import-only`. 3 sản phẩm demo scaffold đã được ngừng bán. Tồn kho không được tự tạo; dữ liệu nguồn bằng 0 cần được admin kiểm tra/cập nhật.
 
-Tất cả ảnh crawl và ảnh upload thủ công đều lưu trực tiếp tại `backend/ElectroShop.Api/wwwroot/media/uploads/`, được truy cập bằng `/media/uploads/<ten-file>`. Đường dẫn trong SQLite và JSON đã được cập nhật theo cấu trúc này.
+Ảnh crawl và ảnh upload cũ vẫn lưu tại `backend/ElectroShop.Api/wwwroot/media/uploads/`, được truy cập bằng `/media/uploads/<ten-file>`; các file này không được Git theo dõi. Ảnh tải lên mới qua form admin được lưu trên Cloudinary và SQLite giữ URL HTTPS của ảnh. Ảnh cũ không tự chuyển qua Cloudinary; cần tải lại nếu muốn chia sẻ chúng giữa các máy.
 
 ## Chạy trên máy hiện tại
 
@@ -36,7 +36,7 @@ Tài khoản admin chỉ được tạo lần đầu trong Development. Đổi `
 
 Đã tạo `.env` local và `.env.example` ở cả `backend/ElectroShop.Api/` và `frontend/`. Git bỏ qua `.env`; các script tự sao chép từ example khi file local chưa có.
 
-Backend đọc `.env` trong thư mục API. Biến môi trường của tiến trình được ưu tiên hơn file. SQLite lưu ở `backend/ElectroShop.Api/App_Data/electroshop.db`; không cần MySQL hay tài khoản SQL. EF tự áp dụng migration khi khởi động. Frontend dùng `VITE_API_URL`; khởi động lại/build lại Vite khi đổi giá trị này.
+Backend đọc `.env` trong thư mục API. Biến môi trường của tiến trình được ưu tiên hơn file. Để upload ảnh mới, tạo tài khoản Cloudinary rồi điền `Cloudinary__CloudName`, `Cloudinary__ApiKey` và `Cloudinary__ApiSecret` trong `backend/ElectroShop.Api/.env`; không commit các giá trị này. API trả URL HTTPS để các máy khác xem được ảnh. SQLite lưu ở `backend/ElectroShop.Api/App_Data/electroshop.db`; không cần MySQL hay tài khoản SQL. EF tự áp dụng migration khi khởi động. Frontend dùng `VITE_API_URL`; khởi động lại/build lại Vite khi đổi giá trị này.
 
 Trên máy khác, cài .NET 10 SDK và Node.js 22.12 trở lên, sao chép các env example, chạy:
 
@@ -76,7 +76,7 @@ Sản phẩm, danh mục, tài khoản và voucher lưu thật trong SQLite. Xó
 
 Chỉ `InventoryUpdateObserver` của TV4 trừ kho khi Pending → Confirmed, hoàn kho khi Confirmed → Cancelled; Pending → Cancelled không thay đổi kho. Admin gọi lifecycle qua Shared.Contracts. SMTP mặc định không cấu hình, thông báo email chỉ ghi log; xem README module OrderTracking nếu muốn bật gửi mail.
 
-TV3 tích hợp giỏ hàng, địa chỉ người nhận, voucher thật, chiến lược vận chuyển/giảm giá, VAT và thanh toán. VNPay/MoMo là giả lập; VietQR tạo hướng dẫn chuyển khoản theo cấu hình, chưa tự đối soát. TV3 tiêu thụ lượt voucher nguyên tử; TV2 cần cung cấp giá phụ phí dịch vụ đáng tin cậy khi được ghép.
+TV3 tích hợp giỏ hàng, địa chỉ người nhận, voucher thật, chiến lược vận chuyển/giảm giá, VAT và thanh toán. VNPay/MoMo là giả lập. Khi bật SePay, checkout tạo VietQR; webhook xác nhận đơn tự động khi đúng tài khoản nhận, mã đơn và số tiền. Với tài khoản ảo, đặt `Payment__SePay__AccountNumber` là số tài khoản ngân hàng liên kết, `Payment__SePay__VirtualAccountNumber` là VA, và `Payment__VietQr__AccountNo` trùng VA. Nếu không dùng VA, để `VirtualAccountNumber` trống và để hai số tài khoản bằng nhau. Chạy `.\scripts\run-backend.ps1`; script tự khởi động Quick Tunnel và in URL webhook. Trong SePay, chọn sự kiện tiền vào, định dạng JSON và xác thực API Key. Script tạo `Payment__SePay__WebhookApiKey` ngẫu nhiên trong `.env` nếu chưa có; chỉ dùng giá trị này trong cấu hình API Key của SePay, không commit/chia sẻ. Quick Tunnel tạo URL mới mỗi lần chạy nên phải cập nhật URL trong SePay sau khi khởi động lại. Nếu SePay tắt, checkout giữ VietQR thủ công. TV3 tiêu thụ lượt voucher nguyên tử; TV2 cần cung cấp giá phụ phí dịch vụ đáng tin cậy khi được ghép.
 
 ## Kiểm tra
 

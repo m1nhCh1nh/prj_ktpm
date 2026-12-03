@@ -20,6 +20,7 @@ public static class AddonCodes
 {
     public const string GoldWarranty = "gold-warranty";
     public const string ScreenProtector = "screen-protector";
+    public const string LaptopCleaning = "laptop-cleaning";
 }
 
 /// <summary>
@@ -49,8 +50,7 @@ public sealed class LaptopItem(ProductDto product, string? cpu, string? ram) : C
     public string? Ram { get; } = ram;
     public override string Kind => "Laptop";
     public override string DisplayType => "Laptop";
-    public override IReadOnlyList<string> SupportedAddonCodes { get; } = [AddonCodes.GoldWarranty, AddonCodes.ScreenProtector];
-    public override decimal? ScreenProtectorPrice => 250_000m;
+    public override IReadOnlyList<string> SupportedAddonCodes { get; } = [AddonCodes.GoldWarranty, AddonCodes.LaptopCleaning];
 }
 
 public sealed class SmartphoneItem(ProductDto product, string? memory) : CatalogItem(product)

@@ -82,4 +82,12 @@ public sealed class FakeOrderLifecycleService : IOrderLifecycleService
         string? note = null,
         CancellationToken cancellationToken = default) =>
         Task.FromResult(orderId > 0 && !string.IsNullOrWhiteSpace(targetState));
+
+    public Task<bool> TryConfirmSePayPaymentAsync(
+        int orderId,
+        decimal amount,
+        DateTimeOffset transactionDate,
+        string transactionId,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(false);
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { setCartUser } from '../features/checkout/cartStore'
 import { apiClient } from './apiClient'
 import { AuthContext } from './auth-context'
 import type { ApiResponse, AuthResponse, User } from './types'
@@ -10,18 +11,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true
     async function restore() {
-      if (!localStorage.getItem('accessToken')) { setLoading(false); return }
+      if (!localStorage.getItem('accessToken')) {
+        setCartUser(null)
+        setLoading(false)
+        return
+      }
       try {
         const response = await apiClient.get<ApiResponse<User>>('/auth/me')
-        if (active) setUser(response.data.data)
+        if (!response.data.data) throw new Error('API không trả về thông tin người dùng.')
+        if (active) {
+          setCartUser(response.data.data.id)
+          setUser(response.data.data)
+        }
       } catch {
-        if (active) localStorage.removeItem('accessToken')
+        if (active) {
+          localStorage.removeItem('accessToken')
+          localStorage.removeItem('user')
+          setCartUser(null)
+        }
       } finally {
         if (active) setLoading(false)
       }
     }
     void restore()
-    const expired = () => { localStorage.removeItem('accessToken'); setUser(null) }
+    const expired = () => {
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('user')
+      setCartUser(null)
+      setUser(null)
+    }
     window.addEventListener('auth:expired', expired)
     return () => { active = false; window.removeEventListener('auth:expired', expired) }
   }, [])
@@ -29,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const storeSession = useCallback((session: AuthResponse) => {
     localStorage.setItem('accessToken', session.accessToken)
     localStorage.setItem('user', JSON.stringify(session.user))
+    setCartUser(session.user.id)
     setUser(session.user)
   }, [])
 
@@ -49,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [storeSession])
 
   const logout = useCallback(() => {
+    setCartUser(null)
     localStorage.removeItem('accessToken')
     localStorage.removeItem('user')
     setUser(null)

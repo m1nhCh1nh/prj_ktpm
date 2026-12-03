@@ -63,6 +63,9 @@ public sealed class DemoOrderServices : IAdminOrderQueryService, IOrderLifecycle
         finally { _gate.Release(); }
     }
 
+    public Task<bool> TryConfirmSePayPaymentAsync(int orderId, decimal amount, DateTimeOffset transactionDate, string transactionId,
+        CancellationToken cancellationToken = default) => Task.FromResult(false);
+
     private async Task<List<AdminOrderDto>> ReadAsync(CancellationToken ct)
     {
         if (File.Exists(_path))
@@ -106,6 +109,8 @@ public sealed class UnavailableOrderServices : IAdminOrderQueryService, IOrderLi
     public Task<int> CreatePendingOrderAsync(CheckoutRequest request, decimal subTotal, decimal discount, decimal vat,
         decimal shippingFee, CancellationToken cancellationToken = default) => throw Missing();
     public Task<bool> TransitionStateAsync(int orderId, string targetState, string? note = null,
+        CancellationToken cancellationToken = default) => throw Missing();
+    public Task<bool> TryConfirmSePayPaymentAsync(int orderId, decimal amount, DateTimeOffset transactionDate, string transactionId,
         CancellationToken cancellationToken = default) => throw Missing();
 }
 

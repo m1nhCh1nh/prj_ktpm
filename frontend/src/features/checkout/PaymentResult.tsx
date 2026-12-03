@@ -1,6 +1,8 @@
 import { CheckCircle2, Copy, FlaskConical, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { orderError, ordersApi } from '../orders/ordersApi'
+import { statusLabels, type OrderStatus } from '../orders/orderTypes'
 import { formatVnd } from './format'
 import { OrderSummary } from './OrderSummary'
 import type { PlaceOrderResult } from './types'
@@ -9,12 +11,43 @@ export function PaymentResult({ result, onDone }: { result: PlaceOrderResult; on
   const { payment, quote } = result
   const failed = payment.status === 'Failed'
   const [qrBroken, setQrBroken] = useState(false)
+  const [orderStatus, setOrderStatus] = useState<OrderStatus | null>(null)
+  const [orderStatusError, setOrderStatusError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (payment.method !== 'SePay') return
+    const controller = new AbortController()
+    let timer: number | undefined
+
+    const refreshStatus = async () => {
+      try {
+        const order = await ordersApi.detail(result.orderId, controller.signal)
+        setOrderStatus(order.status)
+        setOrderStatusError(null)
+        if (order.status === 'Pending') timer = window.setTimeout(() => void refreshStatus(), 10_000)
+      } catch (error) {
+        if (controller.signal.aborted) return
+        setOrderStatusError(orderError(error))
+        timer = window.setTimeout(() => void refreshStatus(), 15_000)
+      }
+    }
+
+    void refreshStatus()
+    return () => {
+      controller.abort()
+      if (timer !== undefined) window.clearTimeout(timer)
+    }
+  }, [payment.method, result.orderId])
+
+  const displayedStatus = payment.method === 'SePay'
+    ? orderStatus ? statusLabels[orderStatus] : 'Chờ thanh toán'
+    : 'Chờ xác nhận'
 
   return <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
     <div className="text-center">
       {failed ? <TriangleAlert size={52} className="mx-auto text-amber-500" /> : <CheckCircle2 size={52} className="mx-auto text-emerald-600" />}
       <h1 className="mt-4 text-2xl font-bold text-slate-900">{failed ? 'Đơn hàng đã được tạo' : 'Đặt hàng thành công!'}</h1>
-      <p className="mt-2 text-slate-500">Mã đơn hàng <span className="font-bold text-slate-900">#{result.orderId}</span> · trạng thái <span className="font-semibold text-amber-700">Chờ xác nhận</span></p>
+      <p className="mt-2 text-slate-500">Mã đơn hàng <span className="font-bold text-slate-900">#{result.orderId}</span> · trạng thái <span className="font-semibold text-amber-700">{displayedStatus}</span></p>
     </div>
 
     <div className="mt-8 grid items-start gap-6 md:grid-cols-[1fr_340px]">
@@ -22,7 +55,7 @@ export function PaymentResult({ result, onDone }: { result: PlaceOrderResult; on
         {failed && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">{payment.message}</p>}
 
         {!failed && payment.kind === 'QrImage' && <>
-          <h2 className="font-bold text-slate-900">Quét mã QR để chuyển khoản</h2>
+          <h2 className="font-bold text-slate-900">{payment.method === 'SePay' ? 'Quét mã QR để thanh toán qua SePay' : 'Quét mã QR để chuyển khoản'}</h2>
           <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
             {payment.qrImageUrl && !qrBroken
               ? <img src={payment.qrImageUrl} alt="Mã QR chuyển khoản VietQR" width={224} height={224} onError={() => setQrBroken(true)} className="h-56 w-56 rounded-xl border border-slate-200 bg-white object-contain" />
@@ -38,6 +71,7 @@ export function PaymentResult({ result, onDone }: { result: PlaceOrderResult; on
             </dl>
           </div>
           <p className="mt-5 text-xs leading-5 text-slate-500">{payment.message}{payment.expiresAtUtc && ` Mã QR có hiệu lực đến ${new Date(payment.expiresAtUtc).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}.`}</p>
+          {payment.method === 'SePay' && orderStatusError && <p role="alert" className="mt-3 text-xs text-amber-700">Không cập nhật được trạng thái đơn: {orderStatusError}</p>}
         </>}
 
         {!failed && payment.kind === 'Simulated' && <>

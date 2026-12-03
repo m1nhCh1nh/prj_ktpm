@@ -1,4 +1,5 @@
 using ElectroShop.Api.Shared.Common;
+using ElectroShop.Api.Modules.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SkiaSharp;
@@ -6,7 +7,9 @@ using SkiaSharp;
 namespace ElectroShop.Api.Controllers;
 
 [ApiController, Route("api/admin/assets"), Authorize(Roles = "Admin")]
-public sealed class AdminAssetsController(IWebHostEnvironment environment) : ControllerBase
+public sealed class AdminAssetsController(
+    IProductImageStorage imageStorage,
+    IProductImageMigrationService imageMigration) : ControllerBase
 {
     private const int MaxBytes = 6 * 1024 * 1024;
 
@@ -57,15 +60,29 @@ public sealed class AdminAssetsController(IWebHostEnvironment environment) : Con
         using var image = surface.Snapshot();
         using var output = image.Encode(SKEncodedImageFormat.Webp, 88);
         if (output is null) throw new ApiException(400, "Không thể xử lý ảnh này.");
-        var filename = Guid.NewGuid().ToString("N") + ".webp";
-        var folder = Path.Combine(environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot"), "media", "uploads");
-        Directory.CreateDirectory(folder);
-        var path = Path.Combine(folder, filename);
-        // Decode/re-encode to a generated filename; never publish the uploaded bytes or original filename.
-        await System.IO.File.WriteAllBytesAsync(path, output.ToArray(), ct);
+        var bytes = output.ToArray();
+        using var stream = new MemoryStream(bytes, writable: false);
+        var imageUrl = await imageStorage.UploadAsync(stream, "product.webp", ct);
         return StatusCode(201, ApiResponse<object>.Ok(new {
-            imageUrl = "/media/uploads/" + filename, width, height,
-            size = new FileInfo(path).Length
+            imageUrl, width, height, size = bytes.Length
         }, "Đã tải ảnh lên."));
+    }
+
+    /// <summary>Di chuyển ảnh sản phẩm đang lưu local lên Cloudinary sau khi xác nhận.</summary>
+    [HttpPost("products/migrate-local")]
+    [ProducesResponseType(typeof(ApiResponse<LocalProductImageMigrationResult>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> MigrateLocalProductImages(
+        [FromBody] MigrateLocalProductImagesRequest request,
+        CancellationToken ct)
+    {
+        if (!request.Confirm)
+            throw new ApiException(400, "Đặt confirm thành true để bắt đầu di chuyển ảnh.");
+
+        var result = await imageMigration.MigrateAsync(ct);
+        return Ok(ApiResponse<LocalProductImageMigrationResult>.Ok(result, "Đã di chuyển ảnh local lên Cloudinary."));
     }
 }
